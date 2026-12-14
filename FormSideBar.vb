@@ -11,7 +11,8 @@ Public Class FormSideBar
     ' Dipanggil otomatis saat FormSideBar pertama kali dibuka.
     ' Menyiapkan tampilan awal sidebar: cek sesi login, atur ukuran jendela,
     ' simpan warna asli tombol, isi label pengguna, aktifkan hak akses per peran,
-    ' lalu buka halaman awal (Dashboard, atau Transaksi kalau tanpa akses Dashboard).
+    ' lalu buka halaman awal sesuai Sesi.HalamanAwal (halaman pertama yang
+    ' diizinkan untuk peran tersebut).
     Private Sub FormSideBar_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         ' Kalau tidak ada sesi login, tutup sidebar dan minta login ulang.
         If Sesi.IdPengguna = 0 Then
@@ -40,13 +41,20 @@ Public Class FormSideBar
         TampilkanPengguna()
         AturHakAkses()
 
-        ' Halaman awal mengikuti hak akses: kasir langsung ke Transaksi,
-        ' peran lain mulai dari Dashboard.
-        If Sesi.BolehAkses(Sesi.Peran, "DASHBOARD") Then
-            BukaForm(New FormDashboard(), btnDashboard, "DASHBOARD")
-        Else
-            BukaForm(New FormTransaksi(), btnTransaksi, "TRANSAKSI")
-        End If
+        ' Halaman awal mengikuti hak akses peran: pakai halaman pertama
+        ' yang diizinkan oleh Sesi.HalamanAwal, bukan asumsi Dashboard.
+        Select Case Sesi.HalamanAwal(Sesi.Peran)
+            Case "DASHBOARD"
+                BukaForm(New FormDashboard(), btnDashboard, "DASHBOARD")
+            Case "TRANSAKSI"
+                BukaForm(New FormTransaksi(), btnTransaksi, "TRANSAKSI")
+            Case "JENIS MENU"
+                BukaForm(New FormJenisMenu(), btnJenisMenu, "JENIS MENU")
+            Case "MENU"
+                BukaForm(New FormMenu(), btnMenu, "MENU")
+            Case "LAPORAN"
+                BukaForm(New FormLaporan(), bttnLaporan, "LAPORAN")
+        End Select
     End Sub
 
     ' Mengisi dan mengatur posisi label pengguna di sidebar.
