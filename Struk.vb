@@ -52,7 +52,7 @@ Public Module Struk
 
             Using pd As New PrintDocument()
                 pd.DocumentName = "Struk " & idTransaksi
-                AturKertas(pd)
+                AturKertas(pd, _barisCetak.Count)
                 AddHandler pd.BeginPrint, AddressOf Cetak_BeginPrint
                 AddHandler pd.PrintPage, AddressOf Cetak_PrintPage
 
@@ -76,14 +76,33 @@ Public Module Struk
     ' ---------- Dipindah verbatim dari FormTransaksi.vb ----------
 
     ' Mengatur ukuran kertas struk pada PrintDocument.
-    ' Lebar kertas dihitung dari Pengaturan.LEBAR_KERTAS_MM (mm dikonversi
-    ' ke satuan PaperSize), dicetak tegak (portrait), margin 2, tinggi 1200.
-    Private Sub AturKertas(pd As PrintDocument)
+    ' Lebar dari Pengaturan.LEBAR_KERTAS_MM (mm dikonversi ke satuan PaperSize).
+    ' Tinggi mengikuti jumlah baris struk supaya tidak menyisakan ruang kosong
+    ' panjang: tinggi = margin + jumlah baris x tinggi satu baris (satuan 1/100 inci).
+    Private Sub AturKertas(pd As PrintDocument, jumlahBaris As Integer)
+        Const MARGIN As Integer = 2
+
         ' Konversi lebar mm ke satuan PaperSize (1 inch = 100 satuan).
         Dim lebarKertas As Integer = CInt(Pengaturan.LEBAR_KERTAS_MM * 100 / 25.4)
+
+        ' Ukur tinggi 1 baris: tinggi font Consolas 9pt (px layar) dikonversi ke
+        ' satuan 1/100 inci, ditambah 1 sebagai jarak antar baris.
+        Dim tinggiBaris As Integer
+        Using bmp As New Bitmap(1, 1)
+            Using g As Graphics = Graphics.FromImage(bmp)
+                Using f As New Font("Consolas", 9.0F)
+                    tinggiBaris = CInt(Math.Ceiling(f.GetHeight(g) * 100.0 / g.DpiY)) + 1
+                End Using
+            End Using
+        End Using
+
+        ' Tinggi kertas = margin atas+bawah + semua baris + sedikit kelonggaran.
+        Dim tinggi As Integer = MARGIN * 2 + jumlahBaris * tinggiBaris + 4
+        If tinggi < 200 Then tinggi = 200
+
         pd.DefaultPageSettings.Landscape = False
-        pd.DefaultPageSettings.Margins = New Margins(2, 2, 2, 2)
-        pd.DefaultPageSettings.PaperSize = New PaperSize("Struk", lebarKertas, 1200)
+        pd.DefaultPageSettings.Margins = New Margins(MARGIN, MARGIN, MARGIN, MARGIN)
+        pd.DefaultPageSettings.PaperSize = New PaperSize("Struk", lebarKertas, tinggi)
     End Sub
 
     ' Handler event BeginPrint milik PrintDocument saat struk dicetak.
