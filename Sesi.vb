@@ -19,35 +19,37 @@ Public Module Sesi
     End Sub
 
     ' Cek apakah sebuah peran boleh membuka sebuah halaman (matriks hak akses).
-    ' Owner boleh semua halaman; Admin boleh Dashboard, Transaksi, Jenis Menu,
-    ' Menu, dan Laporan; Kasir hanya boleh Transaksi. Dipakai tombol sidebar
-    ' dan BukaForm. Hasil True = boleh, False = tidak boleh.
+    ' Owner hanya Dashboard dan Laporan; Admin hanya Jenis Menu dan Menu;
+    ' Kasir hanya Transaksi. Dipakai tombol sidebar dan BukaForm.
+    ' Hasil True = boleh, False = tidak boleh.
     Public Function BolehAkses(peran As String, halaman As String) As Boolean
         ' Samakan peran dan halaman jadi huruf besar dan tanpa spasi tepi.
         Dim r As String = If(peran, "").Trim().ToUpperInvariant()
         Dim h As String = If(halaman, "").Trim().ToUpperInvariant()
 
-        ' Bandingkan berdasarkan peran pengguna.
+        ' Daftar halaman yang diizinkan untuk peran tersebut.
+        Dim daftar As String() = Nothing
         Select Case r
             Case "OWNER"
-                ' Owner boleh semua halaman.
-                Return True
+                daftar = {"DASHBOARD", "LAPORAN"}
             Case "ADMIN"
-                Select Case h
-                    ' Admin boleh semua halaman operasional.
-                    Case "DASHBOARD", "TRANSAKSI", "JENIS MENU", "MENU", "LAPORAN"
-                        Return True
-                End Select
+                daftar = {"JENIS MENU", "MENU"}
             Case "KASIR"
-                Select Case h
-                    ' Kasir hanya boleh halaman Transaksi.
-                    Case "TRANSAKSI"
-                        Return True
-                End Select
+                daftar = {"TRANSAKSI"}
         End Select
 
-        ' Halaman di luar daftar di atas: tidak dapat akses.
-        Return False
+        ' Peran tak dikenal atau halaman di luar daftar: tidak dapat akses.
+        If daftar Is Nothing Then Return False
+        Return Array.IndexOf(daftar, h) >= 0
+    End Function
+
+    ' Halaman pertama yang dibuka untuk sebuah peran, memakai urutan tetap.
+    ' Mengembalikan nama halaman pertama yang diizinkan, atau "" bila tak ada.
+    Public Function HalamanAwal(peran As String) As String
+        For Each h As String In {"DASHBOARD", "TRANSAKSI", "JENIS MENU", "MENU", "LAPORAN"}
+            If BolehAkses(peran, h) Then Return h
+        Next
+        Return ""
     End Function
 
     ' Mengubah nama peran menjadi bentuk rapi untuk ditampilkan.
