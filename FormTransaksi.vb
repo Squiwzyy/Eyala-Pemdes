@@ -341,6 +341,7 @@ Public Class FormTransaksi
         AturJenisPesanan()
         SesuaikanPembayaran()
         HitungKembalian()
+        PerbaruiStatusMetode()   ' keranjang baru dikosongkan: metode bayar terkunci
 
         TextBox2.Text = Date.Now.ToString("dd/MM/yyyy HH:mm")
         Try
@@ -475,6 +476,7 @@ Public Class FormTransaksi
 
         BersihBarisInput()
         HitungGrandTotal()
+        PerbaruiStatusMetode()
     End Sub
 
     ' Menangani klik tombol "-" untuk menghapus baris terpilih dari keranjang.
@@ -487,6 +489,7 @@ Public Class FormTransaksi
         End If
         DataGridView1.Rows.Remove(DataGridView1.CurrentRow)
         HitungGrandTotal()
+        PerbaruiStatusMetode()
     End Sub
 
     ' Menghitung grand total dari seluruh baris di keranjang (grid).
@@ -511,6 +514,13 @@ Public Class FormTransaksi
         If sisa < 0 Then sisa = 0
         Return sisa
     End Function
+
+    ' Mengaktifkan atau menonaktifkan combobox metode bayar sesuai isi keranjang.
+    ' Metode bayar hanya bisa dipilih setelah ada minimal satu menu di keranjang;
+    ' selama keranjang kosong combobox dinonaktifkan (abu-abu) agar tak bisa dipilih.
+    Private Sub PerbaruiStatusMetode()
+        cmbMetode.Enabled = DataGridView1.Rows.Count > 0
+    End Sub
 
     ' Mengatur status kotak Nomor Meja sesuai jenis pesanan yang dipilih.
     ' Kalau Take Away, pilihan meja dikosongkan dan dinonaktifkan karena tidak perlu meja.

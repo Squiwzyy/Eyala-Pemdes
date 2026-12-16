@@ -38,6 +38,7 @@ Tanda **[A-n]** / **[B-n]** = poin rubrik yang kena di langkah itu.
 - Login **`kasir01`** → **Transaksi**.
 - **Cari Menu**: ketik kata kunci (mis. "es") → filter `LIKE`. Pilih menu → masuk keranjang.
 - (Lihat kolom **Stok**.) Menu dengan stok 0 tampil merah + "HABIS" dan **tak bisa dipilih**.
+- Metode bayar baru **bisa dipilih setelah ada menu** di keranjang (sebelum itu combobox abu-abu).
 - Isi nama pelanggan, pilih **Dine In** + meja, metode **TUNAI**.
 - Bayar **kurang** dari total → ditolak. Bayar **pas/lebih** → simpan → **struk muncul**.
 - Ganti metode bayar jadi **QRIS** → muncul **popup gambar QR QRIS** (tinggal di-scan). Metode sah hanya **TUNAI** dan **QRIS**.
