@@ -18,6 +18,10 @@ Public Class FormTransaksi
     Private Const K_HARGA As Integer = 4
     Private Const K_SUB As Integer = 5
 
+    ' Batas maksimal jumlah (qty) per baris menu. Dipakai saat validasi input
+    ' dan saat menu yang sama digabung, supaya total tetap <= batas ini.
+    Private Const MAX_QTY As Integer = 1000
+
     ' Ukuran kolom asli (diambil sekali) supaya tidak menumpuk tiap Resize.
     Private _wId As Integer
     Private _wJenis As Integer
@@ -393,7 +397,7 @@ Public Class FormTransaksi
         Dim qty As Decimal = ParseAngka(TextBox7.Text)
         ' Qty di luar 0..1000 memang akan ditolak saat klik "+"; di sini cukup
         ' tidak dihitung supaya perkalian tak overflow dan UI tidak crash.
-        If qty < 0D OrElse qty > 1000D Then
+        If qty < 0D OrElse qty > MAX_QTY Then
             TextBox9.Text = "0"
             Return
         End If
@@ -415,8 +419,8 @@ Public Class FormTransaksi
         ' Pengecekan batas (1..1000) mencegah OverflowException bila pengguna
         ' menempel (paste) angka sangat besar lalu menekan "+".
         Dim qtyAngka As Decimal = ParseAngka(TextBox7.Text)
-        If qtyAngka < 1D OrElse qtyAngka > 1000D Then
-            MessageBox.Show("Jumlah harus angka bulat 1 sampai 1000.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        If qtyAngka < 1D OrElse qtyAngka > MAX_QTY Then
+            MessageBox.Show("Jumlah harus angka bulat 1 sampai " & MAX_QTY & ".", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             TextBox7.Focus() : Exit Sub
         End If
         Dim qty As Integer = CInt(qtyAngka)
@@ -424,15 +428,21 @@ Public Class FormTransaksi
         Dim idMenu As String = TextBox4.Text.Trim()
         Dim harga As Decimal = ParseAngka(TextBox8.Text)
 
-        ' Kalau menu sama sudah ada di grid, tambahkan jumlahnya
+        ' Kalau menu sama sudah ada di grid, tambahkan jumlahnya. Total per baris
+        ' tetap dibatasi MAX_QTY supaya tidak bisa dilewati dengan menambah menu
+        ' yang sama berulang kali.
         Dim ketemu As Boolean = False
         For Each row As DataGridViewRow In DataGridView1.Rows
             If row.Cells(K_ID).Value IsNot Nothing AndAlso row.Cells(K_ID).Value.ToString() = idMenu Then
                 Dim qtyLama As Integer = CInt(row.Cells(K_QTY).Value)
-                qtyLama += qty
-                row.Cells(K_QTY).Value = qtyLama
+                Dim qtyBaru As Integer = qtyLama + qty
+                If qtyBaru > MAX_QTY Then
+                    MessageBox.Show("Jumlah total untuk menu ini melebihi " & MAX_QTY & ". Kurangi atau hapus barisnya dulu.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    Exit Sub
+                End If
+                row.Cells(K_QTY).Value = qtyBaru
                 ' Perbarui sub total = jumlah gabungan x harga satuan.
-                row.Cells(K_SUB).Value = FormatRupiah(qtyLama * harga)
+                row.Cells(K_SUB).Value = FormatRupiah(qtyBaru * harga)
                 ketemu = True
                 Exit For
             End If
