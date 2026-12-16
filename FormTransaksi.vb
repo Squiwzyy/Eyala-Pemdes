@@ -444,7 +444,7 @@ Public Class FormTransaksi
             End If
         Next
         If (qtySudah + qty) > _stokMenu Then
-            MessageBox.Show("Stok menu " & TextBox5.Text & " tinggal " & _stokMenu & ". Kurangi jumlahnya.", "Stok Kurang", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            MessageBox.Show("Stok menu " & TextBox5.Text & " tinggal " & StokTersisa(_stokMenu, qtySudah) & ". Kurangi jumlahnya.", "Stok Kurang", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             TextBox7.Focus() : Exit Sub
         End If
 
@@ -502,6 +502,15 @@ Public Class FormTransaksi
         SesuaikanPembayaran()
         HitungKembalian()
     End Sub
+
+    ' Menghitung sisa stok yang masih bisa ditambahkan ke keranjang untuk satu menu.
+    ' Memperhitungkan jumlah (qty) menu itu yang sudah ada di keranjang, supaya
+    ' popup "stok tinggal ..." menampilkan angka yang benar. Hasil tak pernah negatif.
+    Public Shared Function StokTersisa(stok As Integer, qtySudah As Integer) As Integer
+        Dim sisa As Integer = stok - qtySudah
+        If sisa < 0 Then sisa = 0
+        Return sisa
+    End Function
 
     ' Mengatur status kotak Nomor Meja sesuai jenis pesanan yang dipilih.
     ' Kalau Take Away, pilihan meja dikosongkan dan dinonaktifkan karena tidak perlu meja.
