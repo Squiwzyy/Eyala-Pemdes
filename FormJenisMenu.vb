@@ -47,14 +47,16 @@ Public Class FormJenisMenu
         TextBox2.Width = TextBox1.Width
         TextBox3.Width = TextBox1.Width
 
-        ' Tombol Baru/Simpan/Ubah rata kanan GroupBox
-        btnUbah.Left = GroupBox1.Right - btnUbah.Width
+        ' Tombol Baru/Simpan/Ubah/Hapus rata kanan GroupBox
+        btnHapus.Left = GroupBox1.Right - btnHapus.Width
+        btnUbah.Left = btnHapus.Left - jarak - btnUbah.Width
         btnSimpan.Left = btnUbah.Left - jarak - btnSimpan.Width
         btBaru.Left = btnSimpan.Left - jarak - btBaru.Width
         Dim yTombol As Integer = GroupBox1.Bottom + 8
         btBaru.Top = yTombol
         btnSimpan.Top = yTombol
         btnUbah.Top = yTombol
+        btnHapus.Top = yTombol
 
         ' ListView mengisi lebar penuh & sisa tinggi
         lvJenis.Left = margin
@@ -140,6 +142,40 @@ Public Class FormJenisMenu
             Exit Sub
         End If
         SimpanData()
+    End Sub
+
+    ' Menangani klik tombol Hapus.
+    ' Memastikan ada jenis terpilih (mode edit), minta konfirmasi, lalu menolak
+    ' hapus bila jenis itu masih dipakai oleh menu mana pun. Kalau kosong
+    ' (tak ada menu yang memakai), baris jenis dihapus dari database.
+    ' Efek: baris dihapus dari tabel jenis_menu bila aman; MessageBox pada tiap kondisi.
+    Private Sub btnHapus_Click(sender As Object, e As EventArgs) Handles btnHapus.Click
+        If Not _isEdit Then
+            MessageBox.Show("Pilih dulu jenis menu di daftar yang mau dihapus.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Exit Sub
+        End If
+
+        Dim id As String = TextBox1.Text.Trim()
+        Dim nama As String = TextBox2.Text.Trim()
+
+        If MessageBox.Show("Yakin hapus jenis '" & nama & "'?", "Konfirmasi",
+                           MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then Exit Sub
+
+        Try
+            ' Jenis yang masih dipakai menu tidak boleh dihapus (jaga integritas).
+            Dim cek = AmbilData("SELECT COUNT(*) FROM menu WHERE id_jenis = @id", P("@id", id))
+            If Convert.ToInt32(cek.Rows(0)(0)) > 0 Then
+                MessageBox.Show("Jenis ini masih dipakai oleh menu, tidak boleh dihapus.", "Ditolak", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Exit Sub
+            End If
+
+            Jalankan("DELETE FROM jenis_menu WHERE id_jenis = @id", P("@id", id))
+            MessageBox.Show("Jenis menu berhasil dihapus.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MuatGrid()
+            ModeTambah()
+        Catch ex As Exception
+            MessageBox.Show("Gagal menghapus jenis menu: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
     End Sub
 
     ' Menyimpan data jenis menu: menambah baru (INSERT) atau mengubah (UPDATE).
