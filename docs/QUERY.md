@@ -68,7 +68,7 @@ VALUES (@id, @menu, @qty, @harga, @sub)
 -- kurangi stok menu secara atomik (0 baris = stok tak cukup -> rollback)
 UPDATE menu SET stok = stok - @qty WHERE id_menu = @menu AND stok >= @qty
 ```
-**Fungsi:** menyimpan satu nota (header) + semua itemnya, sekaligus **mengurangi stok** tiap menu. Dijalankan di dalam **satu transaksi DB** (`BeginTransaction`/`Commit`/`Rollback`), jadi header, detail, dan stok konsisten. Predikat `stok >= @qty` menolak penjualan melebihi stok (anti-oversell). **Terkait:** `NextKode("TRX-...")` (baris 340) untuk membuat nomor nota.
+**Fungsi:** menyimpan satu nota (header) + semua itemnya, sekaligus **mengurangi stok** tiap menu. Dijalankan di dalam **satu transaksi DB** (`BeginTransaction`/`Commit`/`Rollback`), jadi header, detail, dan stok konsisten. Predikat `stok >= @qty` menolak penjualan melebihi stok (anti-oversell). `@metode` hanya boleh bernilai `TUNAI` atau `QRIS` (ENUM `metode_bayar`). **Terkait:** `NextKode("TRX-...")` (baris 340) untuk membuat nomor nota.
 
 ---
 

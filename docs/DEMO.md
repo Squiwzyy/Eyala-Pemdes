@@ -40,6 +40,7 @@ Tanda **[A-n]** / **[B-n]** = poin rubrik yang kena di langkah itu.
 - (Lihat kolom **Stok**.) Menu dengan stok 0 tampil merah + "HABIS" dan **tak bisa dipilih**.
 - Isi nama pelanggan, pilih **Dine In** + meja, metode **TUNAI**.
 - Bayar **kurang** dari total → ditolak. Bayar **pas/lebih** → simpan → **struk muncul**.
+- Ganti metode bayar jadi **QRIS** → muncul **popup gambar QR QRIS** (tinggal di-scan). Metode sah hanya **TUNAI** dan **QRIS**.
 - *Jelaskan:* simpan header+detail dalam **satu transaksi DB** (commit/rollback), sekaligus kurangi stok menu.
 
 ### 6. Nota / Struk — [A-4]
