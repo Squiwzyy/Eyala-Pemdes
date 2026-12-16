@@ -9,3 +9,6 @@ obj/
 
 # Rider / lain-lain
 .idea/
+
+# Scratch plan execution (superpowers SDD workspace)
+.superpowers/
