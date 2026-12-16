@@ -431,7 +431,7 @@ Partial Class FormTransaksi
         Me.cmbMetode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
         Me.cmbMetode.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.cmbMetode.FormattingEnabled = True
-        Me.cmbMetode.Items.AddRange(New Object() {"Tunai", "Transfer", "Qris"})
+        Me.cmbMetode.Items.AddRange(New Object() {"Tunai", "Qris"})
         Me.cmbMetode.Location = New System.Drawing.Point(770, 660)
         Me.cmbMetode.Name = "cmbMetode"
         Me.cmbMetode.Size = New System.Drawing.Size(226, 28)

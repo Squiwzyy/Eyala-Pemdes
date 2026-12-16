@@ -67,7 +67,7 @@ CREATE TABLE transaksi (
     nama_pelanggan VARCHAR(100)  NOT NULL,
     jenis_pesanan  ENUM('DINE IN','TAKE AWAY') NOT NULL DEFAULT 'DINE IN',
     nomor_meja     VARCHAR(10)   NULL,
-    metode_bayar   ENUM('TUNAI','QRIS','TRANSFER') NOT NULL DEFAULT 'TUNAI',
+    metode_bayar   ENUM('TUNAI','QRIS') NOT NULL DEFAULT 'TUNAI',
     id_kasir       INT           NULL,
     grand_total    DECIMAL(14,2) NOT NULL DEFAULT 0,
     bayar          DECIMAL(14,2) NOT NULL DEFAULT 0,

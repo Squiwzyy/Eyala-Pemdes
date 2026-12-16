@@ -22,7 +22,7 @@ Partial Class FormLaporan
     'Do not modify it using the code editor.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
-        Dim DataGridViewCellStyle2 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle1 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
         Me.lblTitle = New System.Windows.Forms.Label()
         Me.pnlFilter = New System.Windows.Forms.Panel()
         Me.btnDetail = New System.Windows.Forms.Button()
@@ -74,10 +74,10 @@ Partial Class FormLaporan
         Me.Panel3.SuspendLayout()
         Me.Panel4.SuspendLayout()
         Me.pnlTotal.SuspendLayout()
+        CType(Me.dgvLaporan, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.tabLaporan.SuspendLayout()
         Me.tabData.SuspendLayout()
         Me.tabPratinjau.SuspendLayout()
-        CType(Me.dgvLaporan, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
         '
         'lblTitle
@@ -93,6 +93,8 @@ Partial Class FormLaporan
         '
         'pnlFilter
         '
+        Me.pnlFilter.Anchor = CType(((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left) _
+            Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.pnlFilter.Controls.Add(Me.btnDetail)
         Me.pnlFilter.Controls.Add(Me.btnCetak)
         Me.pnlFilter.Controls.Add(Me.btnReset)
@@ -107,7 +109,6 @@ Partial Class FormLaporan
         Me.pnlFilter.Controls.Add(Me.cbJenisPesanan)
         Me.pnlFilter.Controls.Add(Me.dtpSelesai)
         Me.pnlFilter.Controls.Add(Me.dtpMulai)
-        Me.pnlFilter.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.pnlFilter.Location = New System.Drawing.Point(19, 62)
         Me.pnlFilter.Name = "pnlFilter"
         Me.pnlFilter.Size = New System.Drawing.Size(1050, 138)
@@ -185,7 +186,7 @@ Partial Class FormLaporan
         '
         Me.cbMetodeBayar.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
         Me.cbMetodeBayar.FormattingEnabled = True
-        Me.cbMetodeBayar.Items.AddRange(New Object() {"Semua", "Tunai", "QRIS", "Transfer"})
+        Me.cbMetodeBayar.Items.AddRange(New Object() {"Semua", "Tunai", "QRIS"})
         Me.cbMetodeBayar.Location = New System.Drawing.Point(471, 54)
         Me.cbMetodeBayar.Name = "cbMetodeBayar"
         Me.cbMetodeBayar.Size = New System.Drawing.Size(118, 24)
@@ -337,9 +338,9 @@ Partial Class FormLaporan
         '
         'Panel4
         '
+        Me.Panel4.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.Panel4.Controls.Add(Me.Label12)
         Me.Panel4.Controls.Add(Me.Label9)
-        Me.Panel4.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.Panel4.Location = New System.Drawing.Point(867, 217)
         Me.Panel4.Name = "Panel4"
         Me.Panel4.Size = New System.Drawing.Size(202, 90)
@@ -367,7 +368,6 @@ Partial Class FormLaporan
         '
         'Label13
         '
-        Me.Label13.AutoSize = False
         Me.Label13.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.Label13.Location = New System.Drawing.Point(709, 29)
         Me.Label13.Name = "Label13"
@@ -378,9 +378,10 @@ Partial Class FormLaporan
         '
         'pnlTotal
         '
+        Me.pnlTotal.Anchor = CType(((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left) _
+            Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.pnlTotal.Controls.Add(Me.Label15)
         Me.pnlTotal.Controls.Add(Me.Label14)
-        Me.pnlTotal.Anchor = CType((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.pnlTotal.Location = New System.Drawing.Point(19, 674)
         Me.pnlTotal.Name = "pnlTotal"
         Me.pnlTotal.Size = New System.Drawing.Size(1050, 29)
@@ -423,7 +424,7 @@ Partial Class FormLaporan
         Me.dgvLaporan.RowHeadersWidth = 51
         Me.dgvLaporan.RowTemplate.Height = 24
         Me.dgvLaporan.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
-        Me.dgvLaporan.Size = New System.Drawing.Size(1036, 304)
+        Me.dgvLaporan.Size = New System.Drawing.Size(1036, 305)
         Me.dgvLaporan.TabIndex = 0
         '
         'cNo
@@ -477,8 +478,8 @@ Partial Class FormLaporan
         '
         'cTotal
         '
-        DataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight
-        Me.cTotal.DefaultCellStyle = DataGridViewCellStyle2
+        DataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight
+        Me.cTotal.DefaultCellStyle = DataGridViewCellStyle1
         Me.cTotal.HeaderText = "Total"
         Me.cTotal.MinimumWidth = 6
         Me.cTotal.Name = "cTotal"
@@ -486,7 +487,9 @@ Partial Class FormLaporan
         '
         'tabLaporan
         '
-        Me.tabLaporan.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.tabLaporan.Anchor = CType((((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom) _
+            Or System.Windows.Forms.AnchorStyles.Left) _
+            Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.tabLaporan.Controls.Add(Me.tabData)
         Me.tabLaporan.Controls.Add(Me.tabPratinjau)
         Me.tabLaporan.Location = New System.Drawing.Point(19, 327)
@@ -522,6 +525,7 @@ Partial Class FormLaporan
         Me.ReportViewer1.Dock = System.Windows.Forms.DockStyle.Fill
         Me.ReportViewer1.Location = New System.Drawing.Point(3, 3)
         Me.ReportViewer1.Name = "ReportViewer1"
+        Me.ReportViewer1.ServerReport.BearerToken = Nothing
         Me.ReportViewer1.Size = New System.Drawing.Size(1036, 305)
         Me.ReportViewer1.TabIndex = 0
         '
@@ -553,10 +557,10 @@ Partial Class FormLaporan
         Me.Panel4.PerformLayout()
         Me.pnlTotal.ResumeLayout(False)
         Me.pnlTotal.PerformLayout()
+        CType(Me.dgvLaporan, System.ComponentModel.ISupportInitialize).EndInit()
         Me.tabLaporan.ResumeLayout(False)
         Me.tabData.ResumeLayout(False)
         Me.tabPratinjau.ResumeLayout(False)
-        CType(Me.dgvLaporan, System.ComponentModel.ISupportInitialize).EndInit()
         Me.ResumeLayout(False)
         Me.PerformLayout()
 

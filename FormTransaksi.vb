@@ -540,7 +540,7 @@ Public Class FormTransaksi
 
     ' Mengambil metode bayar yang sedang dipilih dalam bentuk nilai siap disimpan ke database.
     ' Pilihan combobox diseragamkan ke huruf besar lalu diterjemahkan menjadi
-    ' "TUNAI", "TRANSFER", atau "QRIS".
+    ' "TUNAI" atau "QRIS".
     ' Kalau belum ada pilihan yang sah, mengembalikan string kosong.
     Private Function MetodeTerpilih() As String
         If cmbMetode.SelectedIndex < 0 OrElse cmbMetode.SelectedItem Is Nothing Then Return ""
@@ -548,7 +548,6 @@ Public Class FormTransaksi
         ' Seragamkan teks pilihan (buang spasi, jadikan huruf besar) lalu cocokkan ke nilai baku.
         Select Case cmbMetode.SelectedItem.ToString().Trim().ToUpperInvariant()
             Case "TUNAI" : Return "TUNAI"
-            Case "TRANSFER" : Return "TRANSFER"
             Case "QRIS" : Return "QRIS"
         End Select
         Return ""
@@ -556,7 +555,7 @@ Public Class FormTransaksi
 
     ' Menyesuaikan kolom Bayar (TextBox11) mengikuti metode bayar yang dipilih.
     ' Untuk metode tunai, kolom Bayar bisa diisi manual (ReadOnly = False).
-    ' Untuk non-tunai (Transfer/QRIS), kolom Bayar otomatis diisi grand total dan dibikin ReadOnly.
+    ' Untuk non-tunai (QRIS), kolom Bayar otomatis diisi grand total dan dibikin ReadOnly.
     ' Memakai penanda _sedangSesuaikan agar tidak memicu perhitungan kembalian berulang.
     Private Sub SesuaikanPembayaran()
         If _sedangSesuaikan Then Exit Sub

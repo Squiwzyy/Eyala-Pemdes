@@ -36,7 +36,7 @@ Public Class FormLaporan
         cbJenisPesanan.SelectedIndex = 0
 
         cbMetodeBayar.Items.Clear()
-        cbMetodeBayar.Items.AddRange(New Object() {"- Semua -", "TUNAI", "QRIS", "TRANSFER"})
+        cbMetodeBayar.Items.AddRange(New Object() {"- Semua -", "TUNAI", "QRIS"})
         cbMetodeBayar.SelectedIndex = 0
 
         Try
@@ -372,5 +372,6 @@ Public Class FormLaporan
             f.ShowDialog(Me)
         End Using
     End Sub
+
 
 End Class
