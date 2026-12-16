@@ -25,13 +25,15 @@ Status: selesai
 
 ### B. Popup QRIS
 - `Eyala_V2.vbproj`: embed gambar sebagai resource:
-  `<EmbeddedResource Include="docs\qris.jpeg" />` → nama manifest `Eyala_V2.docs.qris.jpeg`.
+  `<EmbeddedResource Include="docs\qris.jpeg"><LogicalName>Eyala_V2.qris.jpeg</LogicalName></EmbeddedResource>`.
+  Nama manifest dipin ke `Eyala_V2.qris.jpeg` lewat `LogicalName` (tanpa ini, penamaan VB
+  menghasilkan `Eyala_V2.qris.jpeg` juga, tapi dipin agar stabil).
 - `FormTransaksi.vb`:
   - `cmbMetode_SelectedIndexChanged`: kalau metode = QRIS → panggil `TampilkanQris()`.
   - `TampilkanQris()`: bangun dialog kecil di kode (tanpa file Designer): `PictureBox`
     (gambar dari embedded resource) + label "Scan QRIS untuk bayar: Rp <grand total>" +
     tombol **Tutup**. `ShowDialog(Me)`.
-  - Gambar dibaca dari `GetManifestResourceStream("Eyala_V2.docs.qris.jpeg")`. Kalau tak
+  - Gambar dibaca dari `GetManifestResourceStream("Eyala_V2.qris.jpeg")`. Kalau tak
     ditemui, coba file `qris.jpeg` di sebelah exe; kalau tetap tak ada → MessageBox ramah
     (tidak crash).
 - Tidak ada perubahan skema untuk QRIS: transaksi QRIS tetap TIDAK mengurangi kolom uang tunai
@@ -44,7 +46,7 @@ Status: selesai
 ## Verifikasi (TDD, harness PowerShell + reflection/DB)
 1. `FormTransaksi` combobox `cmbMetode` tidak punya item "Transfer"; `MetodeTerpilih` tak mengenal TRANSFER.
 2. ENUM `transaksi.metode_bayar` = `('TUNAI','QRIS')`; 0 baris TRANSFER tersisa; count per metode waras.
-3. Embedded resource `Eyala_V2.docs.qris.jpeg` ada & bisa dibaca jadi `Image`.
+3. Embedded resource `Eyala_V2.qris.jpeg` ada & bisa dibaca jadi `Image`.
 4. `FormLaporan` combobox metode bayar tanpa TRANSFER.
 5. Build `bin\Debug` exit 0.
 

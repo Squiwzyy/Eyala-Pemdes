@@ -160,7 +160,7 @@ git commit -m "feat: hapus metode pembayaran TRANSFER (UI + ENUM), baris lama ja
 
 **Interfaces:**
 - Consumes: `MetodeTerpilih()` (Task 1) mengembalikan `"QRIS"`.
-- Produces: `Private Sub TampilkanQris()` di `FormTransaksi`; resource exe bernama `Eyala_V2.docs.qris.jpeg`.
+- Produces: `Private Sub TampilkanQris()` di `FormTransaksi`; resource exe bernama `Eyala_V2.qris.jpeg` (dipin lewat `LogicalName`).
 
 - [ ] **Step 1: Tulis test yang gagal**
 
@@ -171,9 +171,9 @@ $g=0; function Cek($kond,$m){ if($kond){"  OK   $m"}else{"  GAGAL $m";$script:g+
 Add-Type -AssemblyName System.Drawing
 $asm=[Reflection.Assembly]::LoadFrom("D:\Kuyliah\PEMDES\FP\EAS\Eyala_V2\bin\Debug\Eyala_V2.exe")
 $names=$asm.GetManifestResourceNames()
-Cek ($names -contains 'Eyala_V2.docs.qris.jpeg') "resource Eyala_V2.docs.qris.jpeg ada (nama: $($names -join ', '))"
-if($names -contains 'Eyala_V2.docs.qris.jpeg'){
-  $s=$asm.GetManifestResourceStream('Eyala_V2.docs.qris.jpeg')
+Cek ($names -contains 'Eyala_V2.qris.jpeg') "resource Eyala_V2.qris.jpeg ada (nama: $($names -join ', '))"
+if($names -contains 'Eyala_V2.qris.jpeg'){
+  $s=$asm.GetManifestResourceStream('Eyala_V2.qris.jpeg')
   $img=[System.Drawing.Image]::FromStream($s)
   Cek ($img.Width -gt 0 -and $img.Height -gt 0) "gambar QRIS kebaca ($($img.Width)x$($img.Height))"
   $img.Dispose(); $s.Close()
@@ -191,9 +191,11 @@ Expected: GAGAL — resource belum ada, `TampilkanQris` belum ada.
 
 - [ ] **Step 3: Embed gambar di `Eyala_V2.vbproj`**
 
-Di dalam `<ItemGroup>` yang memuat `<EmbeddedResource Include="LaporanHarian.rdlc" />` (sekitar baris 188), tambahkan:
+Di dalam `<ItemGroup>` yang memuat `<EmbeddedResource Include="LaporanHarian.rdlc" />` (sekitar baris 188), tambahkan (nama manifest dipin lewat `LogicalName`):
 ```xml
-    <EmbeddedResource Include="docs\qris.jpeg" />
+    <EmbeddedResource Include="docs\qris.jpeg">
+      <LogicalName>Eyala_V2.qris.jpeg</LogicalName>
+    </EmbeddedResource>
 ```
 
 - [ ] **Step 4: Tambah popup di `FormTransaksi.vb`**
@@ -213,7 +215,7 @@ Ubah `cmbMetode_SelectedIndexChanged` supaya memanggil popup saat QRIS:
 Tambah method baru (letakkan dekat `SesuaikanPembayaran`):
 ```vb
     ' Menampilkan popup berisi gambar QR QRIS toko saat kasir memilih QRIS.
-    ' Gambar diambil dari resource yang di-embed (Eyala_V2.docs.qris.jpeg);
+    ' Gambar diambil dari resource yang di-embed (Eyala_V2.qris.jpeg);
     ' bila tidak ada, dicoba file "qris.jpeg" di sebelah program. Kalau dua-duanya
     ' gagal, muncul MessageBox ramah (aplikasi tidak crash). Dialog dibangun di kode
     ' (tanpa file Designer) dan ditutup lewat tombol Tutup.
@@ -221,7 +223,7 @@ Tambah method baru (letakkan dekat `SesuaikanPembayaran`):
         Dim gambar As System.Drawing.Image = Nothing
         Try
             Dim asm = System.Reflection.Assembly.GetExecutingAssembly()
-            Dim s = asm.GetManifestResourceStream("Eyala_V2.docs.qris.jpeg")
+            Dim s = asm.GetManifestResourceStream("Eyala_V2.qris.jpeg")
             If s IsNot Nothing Then
                 gambar = System.Drawing.Image.FromStream(s)
             Else

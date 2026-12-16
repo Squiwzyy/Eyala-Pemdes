@@ -584,17 +584,19 @@ Public Class FormTransaksi
     End Sub
 
     ' Menampilkan popup berisi gambar QR QRIS toko saat kasir memilih QRIS.
-    ' Gambar diambil dari resource yang di-embed (Eyala_V2.docs.qris.jpeg);
+    ' Gambar diambil dari resource yang di-embed (nama manifest "Eyala_V2.qris.jpeg");
     ' bila tidak ada, dicoba file "qris.jpeg" di sebelah program. Kalau dua-duanya
     ' gagal, muncul MessageBox ramah (aplikasi tidak crash). Dialog dibangun di
     ' kode (tanpa file Designer) dan ditutup lewat tombol Tutup.
+    ' Stream, gambar, dan font dibuang di blok Finally supaya tidak bocor GDI.
     Private Sub TampilkanQris()
         Dim gambar As System.Drawing.Image = Nothing
+        Dim aliran As System.IO.Stream = Nothing
         Try
             Dim asm = System.Reflection.Assembly.GetExecutingAssembly()
-            Dim s = asm.GetManifestResourceStream("Eyala_V2.qris.jpeg")
-            If s IsNot Nothing Then
-                gambar = System.Drawing.Image.FromStream(s)
+            aliran = asm.GetManifestResourceStream("Eyala_V2.qris.jpeg")
+            If aliran IsNot Nothing Then
+                gambar = System.Drawing.Image.FromStream(aliran)
             Else
                 Dim path As String = System.IO.Path.Combine(Application.StartupPath, "qris.jpeg")
                 If System.IO.File.Exists(path) Then gambar = System.Drawing.Image.FromFile(path)
@@ -604,43 +606,53 @@ Public Class FormTransaksi
         End Try
 
         If gambar Is Nothing Then
+            If aliran IsNot Nothing Then aliran.Dispose()
             MessageBox.Show("Gambar QR QRIS tidak ditemukan.", "QRIS", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
 
         ' Bangun dialog popup: label total, gambar QR, dan tombol Tutup.
-        Dim dlg As New Form()
-        dlg.Text = "Pembayaran QRIS"
-        dlg.StartPosition = FormStartPosition.CenterParent
-        dlg.FormBorderStyle = FormBorderStyle.FixedDialog
-        dlg.MinimizeBox = False
-        dlg.MaximizeBox = False
-        dlg.ClientSize = New System.Drawing.Size(360, 470)
+        Try
+            Using dlg As New Form()
+                dlg.Text = "Pembayaran QRIS"
+                dlg.StartPosition = FormStartPosition.CenterParent
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog
+                dlg.MinimizeBox = False
+                dlg.MaximizeBox = False
+                dlg.ClientSize = New System.Drawing.Size(360, 470)
 
-        Dim lbl As New Label()
-        lbl.Text = "Scan QRIS untuk bayar: Rp " & FormatRupiah(ParseAngka(TextBox10.Text))
-        lbl.Dock = DockStyle.Top
-        lbl.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
-        lbl.Height = 40
-        lbl.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Bold)
+                Dim lbl As New Label()
+                lbl.Text = "Scan QRIS untuk bayar: Rp " & FormatRupiah(ParseAngka(TextBox10.Text))
+                lbl.Dock = DockStyle.Top
+                lbl.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
+                lbl.Height = 40
 
-        ' PictureBox mengisi sisa ruang; gambar diperkecil (Zoom) agar muat tanpa distorsi.
-        Dim pic As New PictureBox()
-        pic.Image = gambar
-        pic.SizeMode = PictureBoxSizeMode.Zoom
-        pic.Dock = DockStyle.Fill
+                ' PictureBox mengisi sisa ruang; gambar diperkecil (Zoom) agar muat tanpa distorsi.
+                Dim pic As New PictureBox()
+                pic.Image = gambar
+                pic.SizeMode = PictureBoxSizeMode.Zoom
+                pic.Dock = DockStyle.Fill
 
-        Dim btn As New Button()
-        btn.Text = "Tutup"
-        btn.Dock = DockStyle.Bottom
-        btn.Height = 40
-        AddHandler btn.Click, Sub(sender2, e2) dlg.Close()
+                Dim btn As New Button()
+                btn.Text = "Tutup"
+                btn.Dock = DockStyle.Bottom
+                btn.Height = 40
+                AddHandler btn.Click, Sub(sender2, e2) dlg.Close()
 
-        dlg.Controls.Add(pic)
-        dlg.Controls.Add(lbl)
-        dlg.Controls.Add(btn)
-        dlg.ShowDialog(Me)
-        gambar.Dispose()
+                dlg.Controls.Add(pic)
+                dlg.Controls.Add(lbl)
+                dlg.Controls.Add(btn)
+
+                ' Font khusus label, dibuang setelah dialog ditutup.
+                Using fnt As New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Bold)
+                    lbl.Font = fnt
+                    dlg.ShowDialog(Me)
+                End Using
+            End Using
+        Finally
+            If aliran IsNot Nothing Then aliran.Dispose()
+            gambar.Dispose()
+        End Try
     End Sub
 
     ' Membatasi input kolom Bayar agar hanya menerima angka.
