@@ -219,8 +219,9 @@ Public Class FormMenu
     End Sub
 
     ' Menyimpan data menu: menambah baru (INSERT) atau mengubah (UPDATE).
-    ' Mula-mula memvalidasi nama, jenis, dan harga; lalu menjalankan query
-    ' sesuai mode (_isEdit), menyegarkan ListView, dan mengosongkan form.
+    ' Mula-mula memvalidasi nama, jenis, dan harga, lalu menolak nama menu yang
+    ' sudah ada (walau harga/jenis berbeda); lalu menjalankan query sesuai mode
+    ' (_isEdit), menyegarkan ListView, dan mengosongkan form.
     ' Efek: tabel menu berubah di DB; menampilkan MessageBox sukses/gagal.
     Private Sub SimpanData()
         Dim id As String = TextBox1.Text.Trim()
@@ -245,6 +246,17 @@ Public Class FormMenu
         Dim idJenis As String = ComboBox1.SelectedValue.ToString()
 
         Try
+            ' Nama menu harus unik: tolak bila sudah ada menu lain dengan nama sama,
+            ' meskipun harga dan jenisnya berbeda. Saat mengubah, dirinya sendiri
+            ' diabaikan (id_menu <> @id).
+            Dim cek = AmbilData("SELECT COUNT(*) FROM menu WHERE nama_menu = @nama AND id_menu <> @id",
+                                P("@nama", nama), P("@id", id))
+            If Convert.ToInt32(cek.Rows(0)(0)) > 0 Then
+                MessageBox.Show("Nama menu '" & nama & "' sudah ada. Pakai nama lain.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                TextBox2.Focus()
+                Exit Sub
+            End If
+
             If _isEdit Then
                 Jalankan("UPDATE menu SET nama_menu = @nama, id_jenis = @jenis, satuan = @satuan, harga = @harga WHERE id_menu = @id",
                          P("@nama", nama), P("@jenis", idJenis), P("@satuan", satuan), P("@harga", harga), P("@id", id))

@@ -33,6 +33,7 @@ CREATE TABLE menu (
     satuan    VARCHAR(30)   NULL,
     harga     DECIMAL(12,2) NOT NULL DEFAULT 0,
     PRIMARY KEY (id_menu),
+    UNIQUE KEY uq_menu_nama (nama_menu),
     KEY idx_menu_jenis (id_jenis),
     CONSTRAINT fk_menu_jenis FOREIGN KEY (id_jenis)
         REFERENCES jenis_menu (id_jenis)
