@@ -64,9 +64,11 @@ VALUES (@id, @tgl, @pel, @total, @bayar, @kembali, @jenis, @meja, @metode, @kasi
 -- baris 656 — rincian item (1 baris per menu di keranjang)
 INSERT INTO detail_transaksi (id_transaksi, id_menu, jumlah, harga_satuan, sub_total)
 VALUES (@id, @menu, @qty, @harga, @sub)
+
+-- kurangi stok menu secara atomik (0 baris = stok tak cukup -> rollback)
+UPDATE menu SET stok = stok - @qty WHERE id_menu = @menu AND stok >= @qty
 ```
-**Fungsi:** menyimpan satu nota (header) + semua itemnya. Dijalankan di dalam **satu transaksi DB** (`BeginTransaction`/`Commit`/`Rollback`), jadi header & detail konsisten.
-**Terkait:** `NextKode("TRX-...")` (baris 340) untuk membuat nomor nota.
+**Fungsi:** menyimpan satu nota (header) + semua itemnya, sekaligus **mengurangi stok** tiap menu. Dijalankan di dalam **satu transaksi DB** (`BeginTransaction`/`Commit`/`Rollback`), jadi header, detail, dan stok konsisten. Predikat `stok >= @qty` menolak penjualan melebihi stok (anti-oversell). **Terkait:** `NextKode("TRX-...")` (baris 340) untuk membuat nomor nota.
 
 ---
 
@@ -94,7 +96,7 @@ INSERT INTO jenis_menu (id_jenis, nama_jenis, deskripsi) VALUES (@id, @nama, @de
 SELECT id_jenis, nama_jenis FROM jenis_menu ORDER BY nama_jenis
 
 -- baris 101 — muat grid
-SELECT m.id_menu, j.nama_jenis, m.nama_menu, m.satuan, m.harga, m.id_jenis
+SELECT m.id_menu, j.nama_jenis, m.nama_menu, m.satuan, m.harga, m.stok, m.id_jenis
 FROM menu m JOIN jenis_menu j ON m.id_jenis = j.id_jenis ORDER BY m.id_menu
 
 -- baris 206 — cek menu sudah dipakai transaksi (penjaga hapus)
@@ -104,14 +106,14 @@ SELECT COUNT(*) FROM detail_transaksi WHERE id_menu = @id
 DELETE FROM menu WHERE id_menu = @id
 
 -- baris 249 — ubah
-UPDATE menu SET nama_menu = @nama, id_jenis = @jenis, satuan = @satuan, harga = @harga
+UPDATE menu SET nama_menu = @nama, id_jenis = @jenis, satuan = @satuan, harga = @harga, stok = @stok
 WHERE id_menu = @id
 
 -- baris 253 — tambah
-INSERT INTO menu (id_menu, nama_menu, id_jenis, satuan, harga)
-VALUES (@id, @nama, @jenis, @satuan, @harga)
+INSERT INTO menu (id_menu, nama_menu, id_jenis, satuan, harga, stok)
+VALUES (@id, @nama, @jenis, @satuan, @harga, @stok)
 ```
-**Fungsi:** CRUD menu. `JOIN` agar nama jenis tampil (bukan id). Cek `COUNT` mencegah hapus menu yang sudah pernah dipakai transaksi. ID baru dari `NextKode("M-")`.
+**Fungsi:** CRUD menu (termasuk **stok**). `JOIN` agar nama jenis tampil (bukan id). Cek `COUNT` mencegah hapus menu yang sudah pernah dipakai transaksi. ID baru dari `NextKode("M-")`.
 
 ---
 
@@ -160,12 +162,12 @@ WHERE d.id_transaksi = @id ORDER BY d.id_detail
 
 ## FormCariMenu.vb — `MuatGrid` (baris 28)
 ```sql
-SELECT m.id_menu, m.nama_menu, j.nama_jenis, m.satuan, m.harga
+SELECT m.id_menu, m.nama_menu, j.nama_jenis, m.satuan, m.harga, m.stok
 FROM menu m JOIN jenis_menu j ON m.id_jenis = j.id_jenis
 <WHERE m.nama_menu LIKE @q OR j.nama_jenis LIKE @q>   -- hanya jika ada kata kunci
 ORDER BY m.id_menu
 ```
-**Fungsi:** daftar menu di dialog pencarian saat transaksi. Ada kata kunci → filter nama menu/jenis (`LIKE`); kosong → tampilkan semua.
+**Fungsi:** daftar menu di dialog pencarian saat transaksi (termasuk **stok**). Ada kata kunci → filter nama menu/jenis (`LIKE`); kosong → tampilkan semua. Menu stok 0 ditandai "HABIS" dan tak bisa dipilih.
 
 ---
 
@@ -191,6 +193,7 @@ WHERE d.id_transaksi = @id ORDER BY d.id_detail
 - **Tambah:** INSERT + `NextKode` (auto ID).
 - **Ubah:** UPDATE.
 - **Hapus:** DELETE (dengan cek `COUNT` pemakaian).
+- **Stok:** `UPDATE menu SET stok = stok - @qty WHERE ... AND stok >= @qty` (atomic, cegah oversell) + `CHECK (stok >= 0)` di DB.
 - **Cari:** LIKE (`FormCariMenu`).
 - **Agregat:** SUM / COUNT / GROUP BY (dashboard & laporan).
 - **Dinamis:** WHERE kondisional (filter laporan) + nama tabel NextKode (dari kode, bukan user).

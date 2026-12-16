@@ -4,7 +4,7 @@ Durasi ±10 menit. Rubrik: kelompok A = 55% (Auto Generate, Error Handling, Form
 Tanda **[A-n]** / **[B-n]** = poin rubrik yang kena di langkah itu.
 
 ## Persiapan (5 menit sebelum tampil)
-- [ ] XAMPP → start **MySQL**. Import `eyala.sql` (phpMyAdmin → Import) supaya DB bersih + seed (13 jenis, 118 menu).
+- [ ] XAMPP → start **MySQL**. Import `eyala.sql` (phpMyAdmin → Import) supaya DB bersih + seed (13 jenis, 118 menu, semua menu stok 100).
 - [ ] Jalankan dari VS (F5) atau folder `bin\Debug` lengkap (DLL ReportViewer harus ada).
 - [ ] Pastikan sudah ada **beberapa transaksi** hari ini (biar Dashboard & Laporan berisi).
 - [ ] Printer/PDF default siap (untuk struk & report).
@@ -38,9 +38,10 @@ Tanda **[A-n]** / **[B-n]** = poin rubrik yang kena di langkah itu.
 ### 5. Transaksi (Kasir) — [A-2][A-3][B-7]
 - Login **`kasir01`** → **Transaksi**.
 - **Cari Menu**: ketik kata kunci (mis. "es") → filter `LIKE`. Pilih menu → masuk keranjang.
+- (Lihat kolom **Stok**.) Menu dengan stok 0 tampil merah + "HABIS" dan **tak bisa dipilih**.
 - Isi nama pelanggan, pilih **Dine In** + meja, metode **TUNAI**.
 - Bayar **kurang** dari total → ditolak. Bayar **pas/lebih** → simpan → **struk muncul**.
-- *Jelaskan:* simpan header+detail dalam **satu transaksi DB** (commit/rollback).
+- *Jelaskan:* simpan header+detail dalam **satu transaksi DB** (commit/rollback), sekaligus kurangi stok menu.
 
 ### 6. Nota / Struk — [A-4]
 - Struk tampil di **Print Preview** (tinggi kertas pas isi) → **Print**.
@@ -53,6 +54,13 @@ Tanda **[A-n]** / **[B-n]** = poin rubrik yang kena di langkah itu.
 - Pindah tab **Report Viewer** (RDLC `DaftarTransaksi.rdlc`) → **Print / Export PDF**.
 - *(Bonus)* buka **Dashboard**: omzet, jumlah transaksi, menu terlaris otomatis.
 - *Jelaskan:* filter tanggal setengah terbuka (`>= awal AND < akhir`).
+
+### 8. Stok Menu — [A-2][A-3]
+- Login **`admin`** → **Menu**: perhatikan kolom **Stok**; atur satu menu jadi `3` (kolom Stok) lalu **Simpan**.
+- Login **`kasir01`** → **Transaksi** → **Cari Menu** → pilih menu tadi → isi **Jumlah `5`** → **+**.
+- Muncul popup **"Stok menu ... tinggal 3."** → jumlah ditolak.
+- Isi **Jumlah `3`** → **+** → masuk keranjang. Simpan transaksi → buka **Menu** lagi → stok menu itu jadi `0` (tampil merah/HABIS).
+- *Jelaskan:* stok dikurangi **atomik di DB** saat Simpan (`UPDATE ... WHERE stok >= @qty`), jadi stok tak bisa minus walau dua kasir bersamaan; `CHECK (stok >= 0)` sebagai lapis kedua.
 
 ---
 
