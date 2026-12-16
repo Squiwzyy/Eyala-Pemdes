@@ -1,0 +1,81 @@
+# Skrip Demo — Eyala (Aplikasi Kasir)
+
+Durasi ±10 menit. Rubrik: kelompok A = 55% (Auto Generate, Error Handling, Form Lengkap, Nota, Report), individu B = 45% (Code, Query).
+Tanda **[A-n]** / **[B-n]** = poin rubrik yang kena di langkah itu.
+
+## Persiapan (5 menit sebelum tampil)
+- [ ] XAMPP → start **MySQL**. Import `eyala.sql` (phpMyAdmin → Import) supaya DB bersih + seed (13 jenis, 118 menu).
+- [ ] Jalankan dari VS (F5) atau folder `bin\Debug` lengkap (DLL ReportViewer harus ada).
+- [ ] Pastikan sudah ada **beberapa transaksi** hari ini (biar Dashboard & Laporan berisi).
+- [ ] Printer/PDF default siap (untuk struk & report).
+- [ ] Ingat akun: `owner/owner123`, `admin/admin123`, `kasir01/kasir123`.
+
+---
+
+## Skenario Demo
+
+### 1. Login & Error Handling — [A-2][A-3][B-6]
+- Login **`admin` / `salah`** → muncul label "Username atau password salah".
+- Login **`admin` / `admin123`** → masuk.
+- *Jelaskan:* login dibandingkan ke kolom `password`; semua akses DB pakai `Try…Catch` + pesan.
+
+### 2. Hak Akses per Peran (Form Lengkap) — [A-3][B-6]
+- Tunjukkan sidebar sebagai **ADMIN**: hanya **Jenis Menu** & **Menu** aktif, sisanya disabled.
+- Logout, login **`owner`** → aktif **Dashboard** & **Laporan**.
+- Logout, login **`kasir01`** → hanya **Transaksi**.
+- *Jelaskan:* aturan terpusat di `Sesi.BolehAkses` (`Sesi.vb`); ini fitur, bukan bug.
+
+### 3. Auto Generate ID — [A-1]
+- Sebagai **ADMIN**: buka **Jenis Menu** → **Tambah** → kolom ID otomatis `JNS-00x`.
+- Buka **Menu** → **Tambah** → ID otomatis `M-00x`.
+- *Jelaskan:* `NextKode()` (`Koneksi.vb`) ambil nomor terbesar + 1.
+
+### 4. CRUD + Validasi — [A-2][A-3][B-7]
+- **Menu**: coba **hapus** menu yang sudah dipakai transaksi → ditolak ("tidak bisa dihapus").
+- Hapus menu yang belum dipakai → berhasil (konfirmasi).
+- *Jelaskan:* query `SELECT COUNT(*) FROM detail_transaksi WHERE id_menu=@id` sebagai penjaga.
+
+### 5. Transaksi (Kasir) — [A-2][A-3][B-7]
+- Login **`kasir01`** → **Transaksi**.
+- **Cari Menu**: ketik kata kunci (mis. "es") → filter `LIKE`. Pilih menu → masuk keranjang.
+- Isi nama pelanggan, pilih **Dine In** + meja, metode **TUNAI**.
+- Bayar **kurang** dari total → ditolak. Bayar **pas/lebih** → simpan → **struk muncul**.
+- *Jelaskan:* simpan header+detail dalam **satu transaksi DB** (commit/rollback).
+
+### 6. Nota / Struk — [A-4]
+- Struk tampil di **Print Preview** (tinggi kertas pas isi) → **Print**.
+- Pindah ke tab **Detail Transaksi** → buka nota tadi → **Cetak Ulang**.
+- *Jelaskan:* `Struk.vb`, format fixed-width, cetak via `PrintDocument`.
+
+### 7. Report — [A-5][B-7]
+- Login **`owner`** → **Laporan**.
+- Atur filter (tanggal/kasir/metode) → **Tampilkan** → grid + KPI terisi.
+- Pindah tab **Report Viewer** (RDLC `DaftarTransaksi.rdlc`) → **Print / Export PDF**.
+- *(Bonus)* buka **Dashboard**: omzet, jumlah transaksi, menu terlaris otomatis.
+- *Jelaskan:* filter tanggal setengah terbuka (`>= awal AND < akhir`).
+
+---
+
+## Bagian Individu — Code & Query [B-6][B-7]
+Tunjukkan 2–3 file ini saat ditanya:
+
+- **Query berparameter** (aman SQL injection): `AmbilData("... WHERE username=@u", P("@u", username))` di `FormLogin.vb` / `Koneksi.vb`.
+- **Query kompleks**: daftar transaksi (`FormLaporan.vb` — `JOIN` + `WHERE` dinamis + `ORDER BY`) dan menu terlaris (`FormDashboard.vb` — `SUM` + `GROUP BY`).
+- **Auto Generate**: `NextKode` (`Koneksi.vb` — `MAX`+`SUBSTRING`).
+- **Transaksi DB**: `BeginTransaction` / `Commit` / `Rollback` di `FormTransaksi.vb`.
+- **Arsitektur**: module `Koneksi`/`Sesi`/`Struk`/`Pengaturan`; hak akses terpusat; semua method berkomentar; ada `README.md`.
+
+---
+
+## Antisipasi pertanyaan dosen
+| Pertanyaan | Jawab |
+|---|---|
+| Kenapa SQL Injection aman? | Semua nilai lewat parameter `@...`, tak pernah disambung ke string query. |
+| Kenapa password teks biasa? | Demi kemudahan tugas (diketahui kurang aman; produksi harus di-hash). |
+| Kenapa menu tak bisa dihapus? | Ada data transaksi yang memakainya (FK + cek count) agar riwayat utuh. |
+| Kenapa Report error di PC lain? | Butuh DLL ReportViewer 15 — jalankan dari `bin\Debug` lengkap, bukan `.exe` saja. |
+| Kenapa OWNER tak bisa Transaksi? | Pemisahan peran memang dirancang begitu (OWNER = laporan). |
+
+## Catatan
+- Import DB dulu kalau layar kosong/error "Unknown database".
+- Kalau struk/printer nyata beda tinggi: driver printer membulatkan ukuran kertas custom (preview sudah pas).
