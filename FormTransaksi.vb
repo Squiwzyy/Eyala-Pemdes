@@ -385,10 +385,18 @@ Public Class FormTransaksi
 
     ' Dijalankan otomatis setiap isi kolom Jumlah berubah.
     ' Mengambil harga satuan dan jumlah, lalu menghitung sub total = jumlah x harga.
+    ' Qty di luar rentang wajar (mis. paste angka raksasa) langsung ditampilkan 0
+    ' agar perkalian qty x harga tidak meluap (OverflowException).
     ' Hasilnya langsung ditampilkan terformat rupiah di kolom Sub Total (TextBox9).
     Private Sub TextBox7_TextChanged(sender As Object, e As EventArgs) Handles TextBox7.TextChanged
         Dim harga As Decimal = ParseAngka(TextBox8.Text)
         Dim qty As Decimal = ParseAngka(TextBox7.Text)
+        ' Qty di luar 0..1000 memang akan ditolak saat klik "+"; di sini cukup
+        ' tidak dihitung supaya perkalian tak overflow dan UI tidak crash.
+        If qty < 0D OrElse qty > 1000D Then
+            TextBox9.Text = "0"
+            Return
+        End If
         ' Sub total = jumlah x harga satuan, tampilkan terformat rupiah.
         TextBox9.Text = FormatRupiah(qty * harga)
     End Sub
