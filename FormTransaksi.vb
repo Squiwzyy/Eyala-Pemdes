@@ -10,6 +10,10 @@ Public Class FormTransaksi
     ' Mencegah event TextChanged memicu penyesuaian pembayaran berulang.
     Private _sedangSesuaikan As Boolean = False
 
+    ' Stok menu yang sedang dipilih di baris input (dibaca dari FormCariMenu).
+    ' Dipakai untuk menolak jumlah yang melebihi stok saat menekan "+".
+    Private _stokMenu As Integer = 0
+
     ' Indeks kolom DataGridView1
     Private Const K_ID As Integer = 0
     Private Const K_MENU As Integer = 1
@@ -360,6 +364,7 @@ Public Class FormTransaksi
         TextBox7.Clear()
         TextBox8.Clear()
         TextBox9.Text = "0"
+        _stokMenu = 0
     End Sub
 
     ' Menangani klik tombol "..." untuk memilih menu.
@@ -373,6 +378,7 @@ Public Class FormTransaksi
                 TextBox5.Text = f.SelectedNama
                 TextBox6.Text = f.SelectedJenis
                 TextBox8.Text = FormatRupiah(f.SelectedHarga)
+                _stokMenu = f.SelectedStok
                 TextBox7.Clear()
                 TextBox9.Text = "0"
                 TextBox7.Focus()
@@ -427,6 +433,20 @@ Public Class FormTransaksi
 
         Dim idMenu As String = TextBox4.Text.Trim()
         Dim harga As Decimal = ParseAngka(TextBox8.Text)
+
+        ' Hitung qty menu ini yang sudah ada di keranjang (0 bila belum ada),
+        ' lalu tolak bila totalnya melebihi stok yang tersedia.
+        Dim qtySudah As Integer = 0
+        For Each row As DataGridViewRow In DataGridView1.Rows
+            If row.Cells(K_ID).Value IsNot Nothing AndAlso row.Cells(K_ID).Value.ToString() = idMenu Then
+                qtySudah = CInt(row.Cells(K_QTY).Value)
+                Exit For
+            End If
+        Next
+        If (qtySudah + qty) > _stokMenu Then
+            MessageBox.Show("Stok menu " & TextBox5.Text & " tinggal " & _stokMenu & ". Kurangi jumlahnya.", "Stok Kurang", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            TextBox7.Focus() : Exit Sub
+        End If
 
         ' Kalau menu sama sudah ada di grid, tambahkan jumlahnya. Total per baris
         ' tetap dibatasi MAX_QTY supaya tidak bisa dilewati dengan menambah menu
@@ -589,7 +609,8 @@ Public Class FormTransaksi
     ' Menangani klik tombol "Simpan" transaksi.
     ' Memvalidasi dulu: keranjang tidak boleh kosong, nama pelanggan, nomor meja (Dine In),
     ' metode bayar, sesi kasir, dan kecukupan uang bayar untuk tunai.
-    ' Lalu menyimpan header + detail transaksi ke database dalam satu transaksi (commit/rollback).
+    ' Lalu menyimpan header + detail transaksi ke database dalam satu transaksi (commit/rollback),
+    ' sekaligus mengurangi stok tiap menu secara atomik (ditolak bila stok tak cukup).
     ' Bila sukses, tombol Cetak diaktifkan dan struk ditawarkan untuk dicetak.
     Private Sub Button2_Click(sender As Object, e As EventArgs) Handles Button2.Click
         If DataGridView1.Rows.Count = 0 Then
@@ -683,6 +704,19 @@ Public Class FormTransaksi
                     cmd.Parameters.AddWithValue("@harga", harga)
                     cmd.Parameters.AddWithValue("@sub", sub_)
                     cmd.ExecuteNonQuery()
+                End Using
+
+                ' Kurangi stok menu secara atomik. Predikat "stok >= @qty" membuat
+                ' pengurangan gagal (0 baris) bila stok tak cukup, sehingga dua
+                ' kasir tidak bisa menjual melebihi stok. Gagal di sini melempar
+                ' error yang memicu rollback seluruh transaksi.
+                Using cmd As New MySqlCommand(
+                    "UPDATE menu SET stok = stok - @qty WHERE id_menu = @menu AND stok >= @qty", conn, tr)
+                    cmd.Parameters.AddWithValue("@qty", qty)
+                    cmd.Parameters.AddWithValue("@menu", row.Cells(K_ID).Value.ToString())
+                    If cmd.ExecuteNonQuery() = 0 Then
+                        Throw New Exception("Stok menu tidak cukup untuk salah satu item.")
+                    End If
                 End Using
             Next
 
