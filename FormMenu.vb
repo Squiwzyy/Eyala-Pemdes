@@ -6,6 +6,9 @@ Public Class FormMenu
     ' True = sedang mengubah data yang dipilih, False = mode tambah baru.
     Private _isEdit As Boolean = False
 
+    ' Ambang stok dianggap menipis; baris ListView ditandai bila stok <= nilai ini.
+    Private Const STOK_MENIPIS As Integer = 5
+
     ' Menangani event Load saat Form Menu pertama kali dibuka.
     ' Mengunci TextBox1 (ID Menu) agar tidak bisa diketik, mengatur tata letak,
     ' mengisi ComboBox jenis dari tabel jenis_menu, memuat daftar menu ke ListView,
@@ -13,6 +16,7 @@ Public Class FormMenu
     ' Efek: form siap dipakai; ListView terisi daftar menu dari DB.
     Private Sub FormMenu_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         TextBox1.ReadOnly = True          ' ID Menu tidak bisa diketik manual
+        TextBox5.MaxLength = 6            ' Stok maksimal 6 digit
         AturTataLetak()
         IsiComboJenis()
         MuatGrid()
@@ -60,6 +64,12 @@ Public Class FormMenu
         Label4.Left = Math.Max(kiriMin, TextBox3.Left - Label4.Width - 6)
         Label5.Left = Math.Max(kiriMin, TextBox4.Left - Label5.Width - 6)
 
+        ' Stok di baris ketiga kolom kanan (di bawah Harga).
+        TextBox5.Left = TextBox4.Left
+        TextBox5.Top = TextBox2.Top + TextBox2.Height + 10
+        Label6.Left = Math.Max(kiriMin, TextBox5.Left - Label6.Width - 6)
+        Label6.Top = TextBox5.Top + (TextBox5.Height - Label6.Height) \ 2
+
         ' ListView mengisi lebar penuh & sisa tinggi
         ListView1.Left = margin
         ListView1.Top = Math.Max(GroupBox1.Bottom, btnHapus.Bottom) + 8
@@ -68,7 +78,8 @@ Public Class FormMenu
 
         ' Kolom Nama Menu mengisi sisa; kolom lain lebar tetap (tanpa scrollbar horizontal)
         Dim lebarTetap As Integer = ColumnHeader1.Width + ColumnHeader2.Width +
-                                    ColumnHeader4.Width + ColumnHeader5.Width
+                                    ColumnHeader4.Width + ColumnHeader5.Width +
+                                    ColumnHeader6.Width
         ColumnHeader3.Width = Math.Max(100, ListView1.ClientSize.Width - lebarTetap -
                                        SystemInformation.VerticalScrollBarWidth)
     End Sub
@@ -91,14 +102,15 @@ Public Class FormMenu
 
     ' Memuat semua data menu ke ListView1.
     ' Menjalankan query JOIN tabel menu dengan jenis_menu, lalu menambah tiap
-    ' baris sebagai ListViewItem (id, jenis, nama, satuan, harga).
+    ' baris sebagai ListViewItem (id, jenis, nama, satuan, harga, stok).
     ' id_jenis disimpan di Tag tiap item agar bisa dipakai saat mode edit.
+    ' Baris dengan stok menipis (<= STOK_MENIPIS) diberi warna merah.
     ' Efek: ListView1 berisi daftar menu; menampilkan MessageBox bila query gagal.
     Private Sub MuatGrid()
         Try
             ListView1.Items.Clear()
             Dim sql As String =
-                "SELECT m.id_menu, j.nama_jenis, m.nama_menu, m.satuan, m.harga, m.id_jenis " &
+                "SELECT m.id_menu, j.nama_jenis, m.nama_menu, m.satuan, m.harga, m.stok, m.id_jenis " &
                 "FROM menu m JOIN jenis_menu j ON m.id_jenis = j.id_jenis ORDER BY m.id_menu"
             Dim dt As DataTable = AmbilData(sql)
             For Each r As DataRow In dt.Rows
@@ -107,6 +119,10 @@ Public Class FormMenu
                 it.SubItems.Add(r("nama_menu").ToString())
                 it.SubItems.Add(If(IsDBNull(r("satuan")), "", r("satuan").ToString()))
                 it.SubItems.Add(FormatRupiah(Convert.ToDecimal(r("harga"))))
+                Dim stok As Integer = Convert.ToInt32(r("stok"))
+                it.SubItems.Add(stok.ToString())
+                ' Tandai stok menipis dengan warna teks merah agar mudah terlihat.
+                If stok <= STOK_MENIPIS Then it.ForeColor = System.Drawing.Color.Firebrick
                 it.Tag = r("id_jenis").ToString()   ' simpan id_jenis asli untuk edit
                 ListView1.Items.Add(it)
             Next
@@ -124,6 +140,7 @@ Public Class FormMenu
         TextBox2.Clear()
         TextBox3.Clear()
         TextBox4.Clear()
+        TextBox5.Text = "0"
         ComboBox1.SelectedIndex = -1
         Try
             ' Ambil kode ID berikutnya (format M-xxx) dari DB.
@@ -147,6 +164,7 @@ Public Class FormMenu
         TextBox3.Text = it.SubItems(3).Text
         ' Harga di ListView berformat rupiah; ubah balik ke angka polos.
         TextBox4.Text = ParseAngka(it.SubItems(4).Text).ToString("0")
+        TextBox5.Text = it.SubItems(5).Text
         ComboBox1.SelectedValue = it.Tag
     End Sub
 
@@ -155,6 +173,13 @@ Public Class FormMenu
     ' Efek: kolom harga tidak bisa diisi huruf/simbol.
     Private Sub TextBox4_KeyPress(sender As Object, e As KeyPressEventArgs) Handles TextBox4.KeyPress
         ' Boleh angka & tombol kontrol (Backspace, dll); karakter lain dibatalkan.
+        If Not Char.IsControl(e.KeyChar) AndAlso Not Char.IsDigit(e.KeyChar) Then e.Handled = True
+    End Sub
+
+    ' Menangani penekanan tombol di kolom Stok (TextBox5).
+    ' Hanya menerima angka dan tombol kontrol; karakter lain dibatalkan.
+    ' Efek: kolom stok tidak bisa diisi huruf/simbol.
+    Private Sub TextBox5_KeyPress(sender As Object, e As KeyPressEventArgs) Handles TextBox5.KeyPress
         If Not Char.IsControl(e.KeyChar) AndAlso Not Char.IsDigit(e.KeyChar) Then e.Handled = True
     End Sub
 
@@ -228,6 +253,9 @@ Public Class FormMenu
         Dim nama As String = TextBox2.Text.Trim()
         Dim satuan As String = TextBox3.Text.Trim()
         Dim harga As Decimal = ParseAngka(TextBox4.Text)
+        ' Stok dibaca sebagai Decimal dulu lalu dibatasi, supaya paste angka
+        ' raksasa tidak meluap saat dikonversi ke Integer.
+        Dim stokAngka As Decimal = ParseAngka(TextBox5.Text)
 
         ' Validasi
         If nama = "" Then
@@ -242,6 +270,11 @@ Public Class FormMenu
             MessageBox.Show("Harga harus angka lebih dari 0.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             TextBox4.Focus() : Exit Sub
         End If
+        If stokAngka < 0D OrElse stokAngka > 999999D Then
+            MessageBox.Show("Stok harus angka bulat 0 sampai 999999.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            TextBox5.Focus() : Exit Sub
+        End If
+        Dim stok As Integer = CInt(stokAngka)
 
         Dim idJenis As String = ComboBox1.SelectedValue.ToString()
 
@@ -258,12 +291,12 @@ Public Class FormMenu
             End If
 
             If _isEdit Then
-                Jalankan("UPDATE menu SET nama_menu = @nama, id_jenis = @jenis, satuan = @satuan, harga = @harga WHERE id_menu = @id",
-                         P("@nama", nama), P("@jenis", idJenis), P("@satuan", satuan), P("@harga", harga), P("@id", id))
+                Jalankan("UPDATE menu SET nama_menu = @nama, id_jenis = @jenis, satuan = @satuan, harga = @harga, stok = @stok WHERE id_menu = @id",
+                         P("@nama", nama), P("@jenis", idJenis), P("@satuan", satuan), P("@harga", harga), P("@stok", stok), P("@id", id))
                 MessageBox.Show("Data menu berhasil diubah.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Else
-                Jalankan("INSERT INTO menu (id_menu, nama_menu, id_jenis, satuan, harga) VALUES (@id, @nama, @jenis, @satuan, @harga)",
-                         P("@id", id), P("@nama", nama), P("@jenis", idJenis), P("@satuan", satuan), P("@harga", harga))
+                Jalankan("INSERT INTO menu (id_menu, nama_menu, id_jenis, satuan, harga, stok) VALUES (@id, @nama, @jenis, @satuan, @harga, @stok)",
+                         P("@id", id), P("@nama", nama), P("@jenis", idJenis), P("@satuan", satuan), P("@harga", harga), P("@stok", stok))
                 MessageBox.Show("Menu baru berhasil disimpan.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
             End If
 
