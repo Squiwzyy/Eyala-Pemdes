@@ -23,7 +23,7 @@ Skrip demo langkah-demi-langkah ada di `docs/DEMO.md`. Dokumen ini fokus memetak
 
 ### 3. Form Lengkap — 9 form
 `FormLogin`, `FormSideBar`, `FormDashboard`, `FormTransaksi`, `FormJenisMenu`, `FormMenu`, `FormLaporan`, `FormDetailTransaksi`, `FormCariMenu`.
-- CRUD penuh (Jenis Menu, Menu), transaksi lengkap, navigasi sidebar, dan **hak akses per peran** (OWNER/ADMIN/KASIR) via `Sesi.BolehAkses`.
+- CRUD penuh (Jenis Menu, Menu), transaksi lengkap, navigasi sidebar, dan **hak akses per peran** (OWNER/KASIR) via `Sesi.BolehAkses`.
 - **Demo:** login tiap peran → tombol/menu yang aktif berbeda.
 
 ### 4. Nota / Struk — `Struk.vb`

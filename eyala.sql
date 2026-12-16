@@ -52,7 +52,7 @@ CREATE TABLE pengguna (
     nama_lengkap  VARCHAR(100)  NOT NULL,
     username      VARCHAR(50)   NOT NULL,
     password      VARCHAR(255)  NOT NULL,
-    peran         ENUM('KASIR','ADMIN','OWNER') NOT NULL DEFAULT 'KASIR',
+    peran         ENUM('KASIR','OWNER') NOT NULL DEFAULT 'KASIR',
     aktif         TINYINT(1)    NOT NULL DEFAULT 1,
     PRIMARY KEY (id_pengguna),
     UNIQUE KEY uq_pengguna_username (username)
@@ -107,7 +107,6 @@ CREATE TABLE detail_transaksi (
 -- ---------------------------------------------------------------------
 -- Akun awal (password teks biasa)
 --   owner   / owner123   (Budi Setiawan, OWNER)
---   admin   / admin123   (Setiabudi, ADMIN)
 --   kasir01 / kasir123   (Putra, KASIR)
 --   kasir02 / kasir123   (Dwi, KASIR)
 -- ---------------------------------------------------------------------
@@ -115,7 +114,6 @@ INSERT INTO pengguna
     (nama_lengkap, username, password, peran, aktif)
 VALUES
     ('Budi Setiawan', 'owner', 'owner123', 'OWNER', 1),
-    ('Setiabudi', 'admin', 'admin123', 'ADMIN', 1),
     ('Putra', 'kasir01', 'kasir123', 'KASIR', 1),
     ('Dwi', 'kasir02', 'kasir123', 'KASIR', 1);
 -- Data contoh
@@ -269,5 +267,5 @@ INSERT INTO menu (id_menu, nama_menu, id_jenis, satuan, harga, stok) VALUES
 ('M-117', 'AYAM GEPREK (TOPPING)',                   'JNS-013', 'Porsi',  10000, 100),
 ('M-118', 'ICE CREAM ALL VARIAN RASA',               'JNS-013', 'Scoop',   3000, 100);
 
--- Selesai. 13 jenis menu, 118 menu, 4 pengguna. Database siap dipakai.
+-- Selesai. 13 jenis menu, 118 menu, 3 pengguna. Database siap dipakai.
 

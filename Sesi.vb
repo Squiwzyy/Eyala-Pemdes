@@ -19,8 +19,8 @@ Public Module Sesi
     End Sub
 
     ' Cek apakah sebuah peran boleh membuka sebuah halaman (matriks hak akses).
-    ' Owner hanya Dashboard dan Laporan; Admin hanya Jenis Menu dan Menu;
-    ' Kasir hanya Transaksi. Dipakai tombol sidebar dan BukaForm.
+    ' Owner boleh Dashboard, Jenis Menu, Menu, dan Laporan (tanpa Transaksi);
+    ' Kasir boleh Transaksi, Menu, dan Laporan. Dipakai tombol sidebar dan BukaForm.
     ' Hasil True = boleh, False = tidak boleh.
     Public Function BolehAkses(peran As String, halaman As String) As Boolean
         ' Samakan peran dan halaman jadi huruf besar dan tanpa spasi tepi.
@@ -31,11 +31,9 @@ Public Module Sesi
         Dim daftar As String() = Nothing
         Select Case r
             Case "OWNER"
-                daftar = {"DASHBOARD", "LAPORAN"}
-            Case "ADMIN"
-                daftar = {"JENIS MENU", "MENU"}
+                daftar = {"DASHBOARD", "JENIS MENU", "MENU", "LAPORAN"}
             Case "KASIR"
-                daftar = {"TRANSAKSI"}
+                daftar = {"TRANSAKSI", "MENU", "LAPORAN"}
         End Select
 
         ' Peran tak dikenal atau halaman di luar daftar: tidak dapat akses.
@@ -53,7 +51,7 @@ Public Module Sesi
     End Function
 
     ' Mengubah nama peran menjadi bentuk rapi untuk ditampilkan.
-    ' Contoh "KASIR" -> "Kasir", "ADMIN" -> "Admin", "OWNER" -> "Owner".
+    ' Contoh "KASIR" -> "Kasir", "OWNER" -> "Owner".
     ' Dipakai di sidebar supaya tulisan peran tidak kapital semua.
     Public Function PeranTampil() As String
         If String.IsNullOrWhiteSpace(Peran) Then Return ""

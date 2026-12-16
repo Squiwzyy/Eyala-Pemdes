@@ -8,26 +8,25 @@ Tanda **[A-n]** / **[B-n]** = poin rubrik yang kena di langkah itu.
 - [ ] Jalankan dari VS (F5) atau folder `bin\Debug` lengkap (DLL ReportViewer harus ada).
 - [ ] Pastikan sudah ada **beberapa transaksi** hari ini (biar Dashboard & Laporan berisi).
 - [ ] Printer/PDF default siap (untuk struk & report).
-- [ ] Ingat akun: `owner/owner123`, `admin/admin123`, `kasir01/kasir123`.
+- [ ] Ingat akun: `owner/owner123`, `kasir01/kasir123`.
 
 ---
 
 ## Skenario Demo
 
 ### 1. Login & Error Handling — [A-2][A-3][B-6]
-- Login **`admin` / `salah`** → muncul label "Username atau password salah".
-- Login **`admin` / `admin123`** → masuk.
+- Login **`kasir01` / `salah`** → muncul label "Username atau password salah".
+- Login **`kasir01` / `kasir123`** → masuk.
 - *Jelaskan:* login dibandingkan ke kolom `password`; semua akses DB pakai `Try…Catch` + pesan.
 
 ### 2. Hak Akses per Peran (Form Lengkap) — [A-3][B-6]
-- Tunjukkan sidebar sebagai **ADMIN**: hanya **Jenis Menu** & **Menu** aktif, sisanya disabled.
-- Logout, login **`owner`** → aktif **Dashboard** & **Laporan**.
-- Logout, login **`kasir01`** → hanya **Transaksi**.
+- Tunjukkan sidebar sebagai **KASIR**: aktif **Transaksi**, **Menu**, **Laporan**, sisanya disabled.
+- Logout, login **`owner`** → aktif **Dashboard**, **Jenis Menu**, **Menu**, **Laporan** (tanpa Transaksi).
 - *Jelaskan:* aturan terpusat di `Sesi.BolehAkses` (`Sesi.vb`); ini fitur, bukan bug.
 
 ### 3. Auto Generate ID — [A-1]
-- Sebagai **ADMIN**: buka **Jenis Menu** → **Tambah** → kolom ID otomatis `JNS-00x`.
-- Buka **Menu** → **Tambah** → ID otomatis `M-00x`.
+- Sebagai **OWNER**: buka **Jenis Menu** → **Tambah** → kolom ID otomatis `JNS-00x`.
+- Buka **Menu** (OWNER atau KASIR) → **Tambah** → ID otomatis `M-00x`.
 - *Jelaskan:* `NextKode()` (`Koneksi.vb`) ambil nomor terbesar + 1.
 
 ### 4. CRUD + Validasi — [A-2][A-3][B-7]
@@ -56,7 +55,7 @@ Tanda **[A-n]** / **[B-n]** = poin rubrik yang kena di langkah itu.
 - *Jelaskan:* filter tanggal setengah terbuka (`>= awal AND < akhir`).
 
 ### 8. Stok Menu — [A-2][A-3]
-- Login **`admin`** → **Menu**: perhatikan kolom **Stok**; atur satu menu jadi `3` (kolom Stok) lalu **Simpan**.
+- Login **`kasir01`** atau **`owner`** → **Menu**: perhatikan kolom **Stok**; atur satu menu jadi `3` (kolom Stok) lalu **Simpan**.
 - Login **`kasir01`** → **Transaksi** → **Cari Menu** → pilih menu tadi → isi **Jumlah `5`** → **+**.
 - Muncul popup **"Stok menu ... tinggal 3."** → jumlah ditolak.
 - Isi **Jumlah `3`** → **+** → masuk keranjang. Simpan transaksi → buka **Menu** lagi → stok menu itu jadi `0` (tampil merah/HABIS).
