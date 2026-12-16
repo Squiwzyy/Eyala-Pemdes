@@ -187,6 +187,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="LaporanHarian.rdlc" />
     <EmbeddedResource Include="DaftarTransaksi.rdlc" />
+    <EmbeddedResource Include="docs\qris.jpeg">
+      <LogicalName>Eyala_V2.qris.jpeg</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="My Project\Resources.resx">
       <Generator>VbMyResourcesResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.vb</LastGenOutput>

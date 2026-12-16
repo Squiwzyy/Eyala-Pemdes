@@ -575,11 +575,72 @@ Public Class FormTransaksi
     End Sub
 
     ' Dijalankan saat pilihan metode bayar di combobox berubah.
-    ' Menyesuaikan isi kolom Bayar lewat SesuaikanPembayaran,
-    ' lalu menghitung ulang kembalian sesuai nilai bayar yang baru.
+    ' Menyesuaikan isi kolom Bayar lewat SesuaikanPembayaran, menghitung ulang
+    ' kembalian, lalu menampilkan popup gambar QR bila metode QRIS dipilih.
     Private Sub cmbMetode_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbMetode.SelectedIndexChanged
         SesuaikanPembayaran()
         HitungKembalian()
+        If MetodeTerpilih() = "QRIS" Then TampilkanQris()
+    End Sub
+
+    ' Menampilkan popup berisi gambar QR QRIS toko saat kasir memilih QRIS.
+    ' Gambar diambil dari resource yang di-embed (Eyala_V2.docs.qris.jpeg);
+    ' bila tidak ada, dicoba file "qris.jpeg" di sebelah program. Kalau dua-duanya
+    ' gagal, muncul MessageBox ramah (aplikasi tidak crash). Dialog dibangun di
+    ' kode (tanpa file Designer) dan ditutup lewat tombol Tutup.
+    Private Sub TampilkanQris()
+        Dim gambar As System.Drawing.Image = Nothing
+        Try
+            Dim asm = System.Reflection.Assembly.GetExecutingAssembly()
+            Dim s = asm.GetManifestResourceStream("Eyala_V2.qris.jpeg")
+            If s IsNot Nothing Then
+                gambar = System.Drawing.Image.FromStream(s)
+            Else
+                Dim path As String = System.IO.Path.Combine(Application.StartupPath, "qris.jpeg")
+                If System.IO.File.Exists(path) Then gambar = System.Drawing.Image.FromFile(path)
+            End If
+        Catch ex As Exception
+            gambar = Nothing
+        End Try
+
+        If gambar Is Nothing Then
+            MessageBox.Show("Gambar QR QRIS tidak ditemukan.", "QRIS", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+
+        ' Bangun dialog popup: label total, gambar QR, dan tombol Tutup.
+        Dim dlg As New Form()
+        dlg.Text = "Pembayaran QRIS"
+        dlg.StartPosition = FormStartPosition.CenterParent
+        dlg.FormBorderStyle = FormBorderStyle.FixedDialog
+        dlg.MinimizeBox = False
+        dlg.MaximizeBox = False
+        dlg.ClientSize = New System.Drawing.Size(360, 470)
+
+        Dim lbl As New Label()
+        lbl.Text = "Scan QRIS untuk bayar: Rp " & FormatRupiah(ParseAngka(TextBox10.Text))
+        lbl.Dock = DockStyle.Top
+        lbl.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
+        lbl.Height = 40
+        lbl.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Bold)
+
+        ' PictureBox mengisi sisa ruang; gambar diperkecil (Zoom) agar muat tanpa distorsi.
+        Dim pic As New PictureBox()
+        pic.Image = gambar
+        pic.SizeMode = PictureBoxSizeMode.Zoom
+        pic.Dock = DockStyle.Fill
+
+        Dim btn As New Button()
+        btn.Text = "Tutup"
+        btn.Dock = DockStyle.Bottom
+        btn.Height = 40
+        AddHandler btn.Click, Sub(sender2, e2) dlg.Close()
+
+        dlg.Controls.Add(pic)
+        dlg.Controls.Add(lbl)
+        dlg.Controls.Add(btn)
+        dlg.ShowDialog(Me)
+        gambar.Dispose()
     End Sub
 
     ' Membatasi input kolom Bayar agar hanya menerima angka.
