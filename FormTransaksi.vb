@@ -403,11 +403,15 @@ Public Class FormTransaksi
             Exit Sub
         End If
 
-        Dim qty As Integer = CInt(ParseAngka(TextBox7.Text))
-        If qty <= 0 Then
-            MessageBox.Show("Jumlah harus angka bulat lebih dari 0.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        ' Validasi qty sebagai Decimal dulu, baru dikonversi ke Integer.
+        ' Pengecekan batas (1..1000) mencegah OverflowException bila pengguna
+        ' menempel (paste) angka sangat besar lalu menekan "+".
+        Dim qtyAngka As Decimal = ParseAngka(TextBox7.Text)
+        If qtyAngka < 1D OrElse qtyAngka > 1000D Then
+            MessageBox.Show("Jumlah harus angka bulat 1 sampai 1000.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             TextBox7.Focus() : Exit Sub
         End If
+        Dim qty As Integer = CInt(qtyAngka)
 
         Dim idMenu As String = TextBox4.Text.Trim()
         Dim harga As Decimal = ParseAngka(TextBox8.Text)
