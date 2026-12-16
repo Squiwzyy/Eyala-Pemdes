@@ -102,6 +102,7 @@ Public Class FormTransaksi
             AturKotakAtas(lebarKonten)
             AturBlokBawah(lebarKonten, tinggiKonten)
             AturGrid(lebarKonten)
+            AturTombolKeranjang(lebarKonten)
             AturBarisInput(lebarKonten)
         Finally
             _sedangAtur = False
@@ -109,10 +110,10 @@ Public Class FormTransaksi
     End Sub
 
     ' Menghitung lebar area di tepi kanan kolom Sub Total.
-    ' Area itu dipakai sebagai tempat tombol "+" dan "-" yang menempel di baris input.
-    ' Lebarnya = lebar kedua tombol ditambah sedikit jarak pemisah.
+    ' Area itu dipakai sebagai tempat tombol "+" (masukkan menu) dan "-" (hapus baris)
+    ' yang menempel di baris input. Lebarnya = lebar kedua tombol ditambah sedikit jarak pemisah.
     Private Function LebarAreaTombol() As Integer
-        Return Button5.Width + 2 + Button6.Width + 4
+        Return Button5.Width + 2 + btnHapusKeranjang.Width + 4
     End Function
 
     ' Mengatur posisi kontrol di kotak atas (GroupBox1).
@@ -222,10 +223,13 @@ Public Class FormTransaksi
     ' Kolom Menu dijadikan satu-satunya kolom Fill agar tidak ada celah kosong di sebelah kanan.
     Private Sub AturGrid(lebarKonten As Integer)
         Dim tinggiBaris As Integer = Math.Max(Button4.Height,
-                                   Math.Max(Button5.Height, Math.Max(Button6.Height, TextBox4.Height)))
+                                   Math.Max(Button5.Height, Math.Max(btnHapusKeranjang.Height, TextBox4.Height)))
         Dim barisTop As Integer = GroupBox1.Bottom + JARAK_BARIS
         Dim gridTop As Integer = barisTop + tinggiBaris + JARAK_BARIS
-        Dim gridBawah As Integer = Math.Min(Button1.Top, TextBox10.Top) - JARAK_BARIS
+        ' Sisakan ruang di bawah grid untuk baris tombol qty keranjang (+ / -),
+        ' supaya tombol itu tidak menimpa blok pembayaran di kanan bawah.
+        Dim tinggiTombolKeranjang As Integer = Math.Max(btnTambahKeranjang.Height, btnKurangKeranjang.Height)
+        Dim gridBawah As Integer = Math.Min(Button1.Top, TextBox10.Top) - JARAK_BARIS - tinggiTombolKeranjang - JARAK_BARIS
 
         DataGridView1.Left = MARGIN_KONTEN
         DataGridView1.Top = gridTop
@@ -256,13 +260,13 @@ Public Class FormTransaksi
 
     ' Mengatur tata letak baris input menu di bawah grid.
     ' Tiap kotak input (Id, Menu, Jenis, Jumlah, Harga, Sub Total) diposisikan tepat di bawah kolom grid yang bersesuaian.
-    ' Tombol "+" dan "-" diletakkan rapat di tepi kanan area grid.
+    ' Tombol "+" (masukkan menu) dan "-" (hapus baris) diletakkan rapat di tepi kanan area grid.
     ' Dipanggil ulang saat ukuran grid atau jumlah baris berubah agar tetap sejajar.
     Private Sub AturBarisInput(lebarKonten As Integer)
         If Not _kolomSiap Then Exit Sub
 
         Dim tinggiBaris As Integer = Math.Max(Button4.Height,
-                                   Math.Max(Button5.Height, Math.Max(Button6.Height, TextBox4.Height)))
+                                   Math.Max(Button5.Height, Math.Max(btnHapusKeranjang.Height, TextBox4.Height)))
         Dim barisTop As Integer = GroupBox1.Bottom + JARAK_BARIS
         Dim yTeks As Integer = barisTop + (tinggiBaris - TextBox4.Height) \ 2
 
@@ -281,8 +285,8 @@ Public Class FormTransaksi
         TextBox7.Left = x + 2 : TextBox7.Top = yTeks : TextBox7.Width = Math.Max(40, _wJumlah - 4) : x += _wJumlah
         TextBox8.Left = x + 2 : TextBox8.Top = yTeks : TextBox8.Width = Math.Max(40, _wHarga - 4) : x += _wHarga
 
-        Button6.Left = kananGrid - Button6.Width - 1
-        Button5.Left = Button6.Left - 2 - Button5.Width
+        btnHapusKeranjang.Left = kananGrid - btnHapusKeranjang.Width - 1
+        Button5.Left = btnHapusKeranjang.Left - 2 - Button5.Width
         TextBox9.Left = x + 2
         TextBox9.Top = yTeks
         TextBox9.Width = Math.Max(40, Button5.Left - 4 - TextBox9.Left)
@@ -290,7 +294,17 @@ Public Class FormTransaksi
         Button4.Left = MARGIN_KONTEN
         Button4.Top = barisTop + (tinggiBaris - Button4.Height) \ 2
         Button5.Top = barisTop + (tinggiBaris - Button5.Height) \ 2
-        Button6.Top = Button5.Top
+        btnHapusKeranjang.Top = Button5.Top
+    End Sub
+
+    ' Menempatkan tombol qty keranjang (+ / -) di bawah grid.
+    ' Tombol "+" menambah jumlah (qty) baris keranjang terpilih, tombol "-" menguranginya.
+    ' Keduanya diletakkan rata kiri sejajar margin konten, tepat di bawah grid.
+    Private Sub AturTombolKeranjang(lebarKonten As Integer)
+        btnTambahKeranjang.Left = MARGIN_KONTEN
+        btnTambahKeranjang.Top = DataGridView1.Bottom + JARAK_BARIS
+        btnKurangKeranjang.Left = btnTambahKeranjang.Right + 4
+        btnKurangKeranjang.Top = btnTambahKeranjang.Top
     End Sub
 
     ' Dijalankan saat ukuran area dalam grid berubah.
@@ -464,14 +478,18 @@ Public Class FormTransaksi
                 row.Cells(K_QTY).Value = qtyBaru
                 ' Perbarui sub total = jumlah gabungan x harga satuan.
                 row.Cells(K_SUB).Value = FormatRupiah(qtyBaru * harga)
+                ' Simpan stok menu di Tag baris (dipakai tombol + / - bawah grid untuk cek batas stok).
+                If row.Tag Is Nothing Then row.Tag = _stokMenu
                 ketemu = True
                 Exit For
             End If
         Next
 
         If Not ketemu Then
-            ' Menu belum ada: tambahkan baris baru (id, nama, jenis, qty, harga, sub total).
-            DataGridView1.Rows.Add(idMenu, TextBox5.Text, TextBox6.Text, qty, FormatRupiah(harga), FormatRupiah(qty * harga))
+            ' Menu belum ada: tambahkan baris baru (id, nama, jenis, qty, harga, sub total),
+            ' lalu simpan stok menu di Tag baris (dipakai tombol + / - bawah grid).
+            Dim idxBaru As Integer = DataGridView1.Rows.Add(idMenu, TextBox5.Text, TextBox6.Text, qty, FormatRupiah(harga), FormatRupiah(qty * harga))
+            DataGridView1.Rows(idxBaru).Tag = _stokMenu
         End If
 
         BersihBarisInput()
@@ -479,10 +497,10 @@ Public Class FormTransaksi
         PerbaruiStatusMetode()
     End Sub
 
-    ' Menangani klik tombol "-" untuk menghapus baris terpilih dari keranjang.
+    ' Menangani klik tombol "-" pada baris input untuk menghapus baris terpilih dari keranjang.
     ' Kalau belum ada baris yang dipilih, muncul peringatan dan proses dibatalkan.
-    ' Setelah baris dihapus, grand total dihitung ulang.
-    Private Sub Button6_Click(sender As Object, e As EventArgs) Handles Button6.Click
+    ' Setelah baris dihapus, grand total dihitung ulang dan status metode bayar diperbarui.
+    Private Sub btnHapusKeranjang_Click(sender As Object, e As EventArgs) Handles btnHapusKeranjang.Click
         If DataGridView1.CurrentRow Is Nothing OrElse DataGridView1.CurrentRow.Index < 0 Then
             MessageBox.Show("Pilih dulu baris yang mau dihapus di tabel.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Exit Sub
@@ -490,6 +508,63 @@ Public Class FormTransaksi
         DataGridView1.Rows.Remove(DataGridView1.CurrentRow)
         HitungGrandTotal()
         PerbaruiStatusMetode()
+    End Sub
+
+    ' Mengambil baris keranjang yang sedang dipilih (baris aktif) di grid.
+    ' Mengembalikan Nothing bila tak ada baris terpilih, supaya pemanggil bisa menampilkan peringatan.
+    Private Function BarisKeranjang() As DataGridViewRow
+        If DataGridView1.CurrentRow Is Nothing OrElse DataGridView1.CurrentRow.Index < 0 Then Return Nothing
+        Return DataGridView1.CurrentRow
+    End Function
+
+    ' Mengubah jumlah (qty) satu baris keranjang dan menghitung ulang sub totalnya.
+    ' Sub total = qty baru x harga satuan, lalu grand total dihitung ulang.
+    Private Sub SetQty(row As DataGridViewRow, qtyBaru As Integer)
+        row.Cells(K_QTY).Value = qtyBaru
+        Dim harga As Decimal = ParseAngka(row.Cells(K_HARGA).Value.ToString())
+        row.Cells(K_SUB).Value = FormatRupiah(qtyBaru * harga)
+        HitungGrandTotal()
+    End Sub
+
+    ' Menangani klik tombol "+" di bawah grid: menambah qty baris keranjang terpilih sebanyak 1.
+    ' Ditolak dengan popup bila qty sudah menyentuh stok menu (atau batas MAX_QTY).
+    Private Sub btnTambahKeranjang_Click(sender As Object, e As EventArgs) Handles btnTambahKeranjang.Click
+        Dim row As DataGridViewRow = BarisKeranjang()
+        If row Is Nothing Then
+            MessageBox.Show("Pilih dulu baris keranjang yang mau ditambah jumlahnya.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Exit Sub
+        End If
+
+        Dim qtyLama As Integer = CInt(row.Cells(K_QTY).Value)
+        If qtyLama >= MAX_QTY Then
+            MessageBox.Show("Jumlah untuk menu ini sudah mencapai batas " & MAX_QTY & ".", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Exit Sub
+        End If
+
+        ' Stok menu disimpan di Tag baris; 0 bila tak diketahui (tak boleh menahan penambahan).
+        Dim stok As Integer = 0
+        If row.Tag IsNot Nothing Then stok = CInt(row.Tag)
+
+        If (qtyLama + 1) > stok Then
+            MessageBox.Show("Stok menu " & row.Cells(K_MENU).Value.ToString() & " tinggal " & StokTersisa(stok, qtyLama) & ". Tidak bisa ditambah.", "Stok Kurang", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Exit Sub
+        End If
+
+        SetQty(row, qtyLama + 1)
+    End Sub
+
+    ' Menangani klik tombol "-" di bawah grid: mengurangi qty baris keranjang terpilih sebanyak 1.
+    ' Berhenti di qty 1 (tidak menghapus baris); menghapus baris dilakukan lewat tombol "-" di baris input.
+    Private Sub btnKurangKeranjang_Click(sender As Object, e As EventArgs) Handles btnKurangKeranjang.Click
+        Dim row As DataGridViewRow = BarisKeranjang()
+        If row Is Nothing Then
+            MessageBox.Show("Pilih dulu baris keranjang yang mau dikurangi jumlahnya.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Exit Sub
+        End If
+
+        Dim qtyLama As Integer = CInt(row.Cells(K_QTY).Value)
+        If qtyLama <= 1 Then Exit Sub
+        SetQty(row, qtyLama - 1)
     End Sub
 
     ' Menghitung grand total dari seluruh baris di keranjang (grid).

@@ -22,9 +22,9 @@ Partial Class FormTransaksi
     'Do not modify it using the code editor.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
-        Dim DataGridViewCellStyle13 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle14 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle15 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle1 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle2 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle3 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
         Me.TextBox12 = New System.Windows.Forms.TextBox()
         Me.Label6 = New System.Windows.Forms.Label()
         Me.TextBox11 = New System.Windows.Forms.TextBox()
@@ -59,11 +59,13 @@ Partial Class FormTransaksi
         Me.TextBox1 = New System.Windows.Forms.TextBox()
         Me.Label1 = New System.Windows.Forms.Label()
         Me.TextBox8 = New System.Windows.Forms.TextBox()
-        Me.Button6 = New System.Windows.Forms.Button()
+        Me.btnKurangKeranjang = New System.Windows.Forms.Button()
         Me.Button5 = New System.Windows.Forms.Button()
         Me.Button4 = New System.Windows.Forms.Button()
         Me.cmbMetode = New System.Windows.Forms.ComboBox()
         Me.Label7 = New System.Windows.Forms.Label()
+        Me.btnTambahKeranjang = New System.Windows.Forms.Button()
+        Me.btnHapusKeranjang = New System.Windows.Forms.Button()
         CType(Me.DataGridView1, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.GroupBox1.SuspendLayout()
         Me.SuspendLayout()
@@ -238,8 +240,8 @@ Partial Class FormTransaksi
         '
         'Jumlah
         '
-        DataGridViewCellStyle13.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter
-        Me.Jumlah.DefaultCellStyle = DataGridViewCellStyle13
+        DataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter
+        Me.Jumlah.DefaultCellStyle = DataGridViewCellStyle1
         Me.Jumlah.HeaderText = "Jumlah"
         Me.Jumlah.MinimumWidth = 6
         Me.Jumlah.Name = "Jumlah"
@@ -248,8 +250,8 @@ Partial Class FormTransaksi
         '
         'HargaSatuan
         '
-        DataGridViewCellStyle14.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight
-        Me.HargaSatuan.DefaultCellStyle = DataGridViewCellStyle14
+        DataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight
+        Me.HargaSatuan.DefaultCellStyle = DataGridViewCellStyle2
         Me.HargaSatuan.HeaderText = "Harga Satuan"
         Me.HargaSatuan.MinimumWidth = 6
         Me.HargaSatuan.Name = "HargaSatuan"
@@ -258,8 +260,8 @@ Partial Class FormTransaksi
         '
         'SubTotal
         '
-        DataGridViewCellStyle15.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight
-        Me.SubTotal.DefaultCellStyle = DataGridViewCellStyle15
+        DataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight
+        Me.SubTotal.DefaultCellStyle = DataGridViewCellStyle3
         Me.SubTotal.HeaderText = "Sub Total"
         Me.SubTotal.MinimumWidth = 6
         Me.SubTotal.Name = "SubTotal"
@@ -399,14 +401,14 @@ Partial Class FormTransaksi
         Me.TextBox8.Text = "0"
         Me.TextBox8.TextAlign = System.Windows.Forms.HorizontalAlignment.Right
         '
-        'Button6
+        'btnKurangKeranjang
         '
-        Me.Button6.Location = New System.Drawing.Point(1043, 163)
-        Me.Button6.Name = "Button6"
-        Me.Button6.Size = New System.Drawing.Size(29, 34)
-        Me.Button6.TabIndex = 33
-        Me.Button6.Text = "-"
-        Me.Button6.UseVisualStyleBackColor = True
+        Me.btnKurangKeranjang.Location = New System.Drawing.Point(453, 614)
+        Me.btnKurangKeranjang.Name = "btnKurangKeranjang"
+        Me.btnKurangKeranjang.Size = New System.Drawing.Size(29, 34)
+        Me.btnKurangKeranjang.TabIndex = 33
+        Me.btnKurangKeranjang.Text = "-"
+        Me.btnKurangKeranjang.UseVisualStyleBackColor = True
         '
         'Button5
         '
@@ -447,11 +449,31 @@ Partial Class FormTransaksi
         Me.Label7.TabIndex = 41
         Me.Label7.Text = "Metode Bayar"
         '
+        'btnTambahKeranjang
+        '
+        Me.btnTambahKeranjang.Location = New System.Drawing.Point(415, 614)
+        Me.btnTambahKeranjang.Name = "btnTambahKeranjang"
+        Me.btnTambahKeranjang.Size = New System.Drawing.Size(32, 34)
+        Me.btnTambahKeranjang.TabIndex = 42
+        Me.btnTambahKeranjang.Text = "+"
+        Me.btnTambahKeranjang.UseVisualStyleBackColor = True
+        '
+        'btnHapusKeranjang
+        '
+        Me.btnHapusKeranjang.Location = New System.Drawing.Point(1043, 163)
+        Me.btnHapusKeranjang.Name = "btnHapusKeranjang"
+        Me.btnHapusKeranjang.Size = New System.Drawing.Size(29, 34)
+        Me.btnHapusKeranjang.TabIndex = 43
+        Me.btnHapusKeranjang.Text = "-"
+        Me.btnHapusKeranjang.UseVisualStyleBackColor = True
+        '
         'FormTransaksi
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(8.0!, 16.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(1094, 789)
+        Me.Controls.Add(Me.btnTambahKeranjang)
+        Me.Controls.Add(Me.btnHapusKeranjang)
         Me.Controls.Add(Me.Label7)
         Me.Controls.Add(Me.cmbMetode)
         Me.Controls.Add(Me.TextBox12)
@@ -460,7 +482,7 @@ Partial Class FormTransaksi
         Me.Controls.Add(Me.Label5)
         Me.Controls.Add(Me.TextBox10)
         Me.Controls.Add(Me.Label4)
-        Me.Controls.Add(Me.Button6)
+        Me.Controls.Add(Me.btnKurangKeranjang)
         Me.Controls.Add(Me.Button5)
         Me.Controls.Add(Me.TextBox9)
         Me.Controls.Add(Me.TextBox7)
@@ -513,7 +535,7 @@ Partial Class FormTransaksi
     Friend WithEvents TextBox1 As TextBox
     Friend WithEvents Label1 As Label
     Friend WithEvents TextBox8 As TextBox
-    Friend WithEvents Button6 As Button
+    Friend WithEvents btnKurangKeranjang As Button
     Friend WithEvents Button5 As Button
     Friend WithEvents Button4 As Button
     Friend WithEvents cmbMetode As ComboBox
@@ -523,4 +545,6 @@ Partial Class FormTransaksi
     Friend WithEvents Label8 As Label
     Friend WithEvents cbNoMeja As ComboBox
     Friend WithEvents Label9 As Label
+    Friend WithEvents btnTambahKeranjang As Button
+    Friend WithEvents btnHapusKeranjang As Button
 End Class

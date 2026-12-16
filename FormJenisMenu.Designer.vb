@@ -23,13 +23,13 @@ Partial Class FormJenisMenu
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Me.GroupBox1 = New System.Windows.Forms.GroupBox()
+        Me.TextBox3 = New System.Windows.Forms.TextBox()
+        Me.TextBox2 = New System.Windows.Forms.TextBox()
+        Me.TextBox1 = New System.Windows.Forms.TextBox()
         Me.Label3 = New System.Windows.Forms.Label()
         Me.Label2 = New System.Windows.Forms.Label()
         Me.Label1 = New System.Windows.Forms.Label()
         Me.GroupBox2 = New System.Windows.Forms.GroupBox()
-        Me.TextBox1 = New System.Windows.Forms.TextBox()
-        Me.TextBox2 = New System.Windows.Forms.TextBox()
-        Me.TextBox3 = New System.Windows.Forms.TextBox()
         Me.btBaru = New System.Windows.Forms.Button()
         Me.btnSimpan = New System.Windows.Forms.Button()
         Me.btnUbah = New System.Windows.Forms.Button()
@@ -37,6 +37,7 @@ Partial Class FormJenisMenu
         Me.ColumnHeader1 = CType(New System.Windows.Forms.ColumnHeader(), System.Windows.Forms.ColumnHeader)
         Me.ColumnHeader2 = CType(New System.Windows.Forms.ColumnHeader(), System.Windows.Forms.ColumnHeader)
         Me.ColumnHeader3 = CType(New System.Windows.Forms.ColumnHeader(), System.Windows.Forms.ColumnHeader)
+        Me.btnHapus = New System.Windows.Forms.Button()
         Me.GroupBox1.SuspendLayout()
         Me.SuspendLayout()
         '
@@ -56,6 +57,28 @@ Partial Class FormJenisMenu
         Me.GroupBox1.TabIndex = 0
         Me.GroupBox1.TabStop = False
         Me.GroupBox1.Text = "Jenis Menu"
+        '
+        'TextBox3
+        '
+        Me.TextBox3.Location = New System.Drawing.Point(149, 99)
+        Me.TextBox3.Multiline = True
+        Me.TextBox3.Name = "TextBox3"
+        Me.TextBox3.Size = New System.Drawing.Size(462, 91)
+        Me.TextBox3.TabIndex = 6
+        '
+        'TextBox2
+        '
+        Me.TextBox2.Location = New System.Drawing.Point(149, 70)
+        Me.TextBox2.Name = "TextBox2"
+        Me.TextBox2.Size = New System.Drawing.Size(462, 26)
+        Me.TextBox2.TabIndex = 5
+        '
+        'TextBox1
+        '
+        Me.TextBox1.Location = New System.Drawing.Point(149, 38)
+        Me.TextBox1.Name = "TextBox1"
+        Me.TextBox1.Size = New System.Drawing.Size(462, 26)
+        Me.TextBox1.TabIndex = 4
         '
         'Label3
         '
@@ -93,31 +116,9 @@ Partial Class FormJenisMenu
         Me.GroupBox2.TabStop = False
         Me.GroupBox2.Text = "GroupBox2"
         '
-        'TextBox1
-        '
-        Me.TextBox1.Location = New System.Drawing.Point(149, 38)
-        Me.TextBox1.Name = "TextBox1"
-        Me.TextBox1.Size = New System.Drawing.Size(462, 26)
-        Me.TextBox1.TabIndex = 4
-        '
-        'TextBox2
-        '
-        Me.TextBox2.Location = New System.Drawing.Point(149, 70)
-        Me.TextBox2.Name = "TextBox2"
-        Me.TextBox2.Size = New System.Drawing.Size(462, 26)
-        Me.TextBox2.TabIndex = 5
-        '
-        'TextBox3
-        '
-        Me.TextBox3.Location = New System.Drawing.Point(149, 99)
-        Me.TextBox3.Multiline = True
-        Me.TextBox3.Name = "TextBox3"
-        Me.TextBox3.Size = New System.Drawing.Size(462, 91)
-        Me.TextBox3.TabIndex = 6
-        '
         'btBaru
         '
-        Me.btBaru.Location = New System.Drawing.Point(275, 223)
+        Me.btBaru.Location = New System.Drawing.Point(163, 223)
         Me.btBaru.Name = "btBaru"
         Me.btBaru.Size = New System.Drawing.Size(108, 47)
         Me.btBaru.TabIndex = 1
@@ -126,7 +127,7 @@ Partial Class FormJenisMenu
         '
         'btnSimpan
         '
-        Me.btnSimpan.Location = New System.Drawing.Point(389, 223)
+        Me.btnSimpan.Location = New System.Drawing.Point(275, 223)
         Me.btnSimpan.Name = "btnSimpan"
         Me.btnSimpan.Size = New System.Drawing.Size(108, 47)
         Me.btnSimpan.TabIndex = 2
@@ -135,7 +136,7 @@ Partial Class FormJenisMenu
         '
         'btnUbah
         '
-        Me.btnUbah.Location = New System.Drawing.Point(503, 223)
+        Me.btnUbah.Location = New System.Drawing.Point(389, 223)
         Me.btnUbah.Name = "btnUbah"
         Me.btnUbah.Size = New System.Drawing.Size(108, 47)
         Me.btnUbah.TabIndex = 3
@@ -169,11 +170,21 @@ Partial Class FormJenisMenu
         Me.ColumnHeader3.Text = "Deskripsi"
         Me.ColumnHeader3.Width = 275
         '
+        'btnHapus
+        '
+        Me.btnHapus.Location = New System.Drawing.Point(503, 223)
+        Me.btnHapus.Name = "btnHapus"
+        Me.btnHapus.Size = New System.Drawing.Size(108, 47)
+        Me.btnHapus.TabIndex = 5
+        Me.btnHapus.Text = "Hapus"
+        Me.btnHapus.UseVisualStyleBackColor = True
+        '
         'FormJenisMenu
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(8.0!, 16.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(644, 620)
+        Me.Controls.Add(Me.btnHapus)
         Me.Controls.Add(Me.lvJenis)
         Me.Controls.Add(Me.btnUbah)
         Me.Controls.Add(Me.btnSimpan)
@@ -202,4 +213,5 @@ Partial Class FormJenisMenu
     Friend WithEvents ColumnHeader1 As ColumnHeader
     Friend WithEvents ColumnHeader2 As ColumnHeader
     Friend WithEvents ColumnHeader3 As ColumnHeader
+    Friend WithEvents btnHapus As Button
 End Class

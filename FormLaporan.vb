@@ -14,8 +14,17 @@ Public Class FormLaporan
     Private Sub FormLaporan_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         IsiComboFilter()
         AturTanggalDefault()
+        AturTabSesuaiPeran()
         btnDetail.Enabled = False
         MuatLaporan()
+    End Sub
+
+    ' Menyembunyikan tab "Report Viewer" untuk peran selain OWNER.
+    ' Tab itu hanya tampil saat login sebagai OWNER; untuk KASIR cukup tab "Data Grid".
+    Private Sub AturTabSesuaiPeran()
+        If Not String.Equals(Sesi.Peran, "OWNER", StringComparison.OrdinalIgnoreCase) Then
+            If tabLaporan.TabPages.Contains(tabPratinjau) Then tabLaporan.TabPages.Remove(tabPratinjau)
+        End If
     End Sub
 
     ' Mengatur tanggal filter default ke awal bulan sampai hari ini.
