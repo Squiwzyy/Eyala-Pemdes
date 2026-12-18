@@ -104,6 +104,18 @@ CREATE TABLE detail_transaksi (
 ) ENGINE=InnoDB;
 
 -- =====================================================================
+-- Tabel penanda meja terpakai (dipakai FormTransaksi)
+-- Mencatat nomor meja DINE IN yang sudah dipakai pada sebuah tanggal,
+-- supaya nomor itu tidak muncul lagi di combo meja hari yang sama.
+-- Tombol Reset Meja menghapus baris di sini agar nomor bisa dipakai lagi.
+-- ---------------------------------------------------------------------
+CREATE TABLE meja_terpakai (
+    nomor_meja VARCHAR(10) NOT NULL,
+    tanggal    DATE        NOT NULL,
+    PRIMARY KEY (nomor_meja, tanggal)
+) ENGINE=InnoDB;
+
+-- =====================================================================
 -- ---------------------------------------------------------------------
 -- Akun awal (password teks biasa)
 --   owner   / owner123   (Budi Setiawan, OWNER)

@@ -371,12 +371,13 @@ Public Class FormTransaksi
 
     ' Mengosongkan baris input menu di bawah grid.
     ' Dipakai setelah menu ditambahkan ke keranjang atau saat form direset.
-    ' Kolom Sub Total (TextBox9) tidak dikosongkan, tetapi diisi "0".
+    ' Kolom Jumlah (TextBox7) diisi default "1" supaya kasir tak perlu ketik ulang untuk 1 porsi.
+    ' Kolom Sub Total (TextBox9) dikosongkan, tetapi diisi "0".
     Private Sub BersihBarisInput()
         TextBox4.Clear()
         TextBox5.Clear()
         TextBox6.Clear()
-        TextBox7.Clear()
+        TextBox7.Text = "1"
         TextBox8.Clear()
         TextBox9.Text = "0"
         _stokMenu = 0
@@ -385,7 +386,7 @@ Public Class FormTransaksi
     ' Menangani klik tombol "..." untuk memilih menu.
     ' Membuka FormCariMenu sebagai dialog; kalau pengguna menekan OK,
     ' data menu terpilih (id, nama, jenis, harga) diisikan ke baris input.
-    ' Jumlah dikosongkan dan fokus dipindah ke kolom Jumlah agar siap diisi.
+    ' Jumlah diisi default "1" (sub total = harga x 1) dan fokus dipindah ke kolom Jumlah agar siap diubah.
     Private Sub Button4_Click(sender As Object, e As EventArgs) Handles Button4.Click
         Using f As New FormCariMenu()
             If f.ShowDialog() = DialogResult.OK Then
@@ -394,8 +395,8 @@ Public Class FormTransaksi
                 TextBox6.Text = f.SelectedJenis
                 TextBox8.Text = FormatRupiah(f.SelectedHarga)
                 _stokMenu = f.SelectedStok
-                TextBox7.Clear()
-                TextBox9.Text = "0"
+                TextBox7.Text = "1"
+                TextBox9.Text = FormatRupiah(f.SelectedHarga)
                 TextBox7.Focus()
             End If
         End Using
