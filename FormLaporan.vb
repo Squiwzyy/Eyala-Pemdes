@@ -243,6 +243,20 @@ Public Class FormLaporan
             lr.LoadReportDefinition(s)
         End Using
         lr.DataSources.Add(New Microsoft.Reporting.WinForms.ReportDataSource("DaftarTransaksi", dt))
+
+        ' Dataset kedua: rekap per nama menu (tab "Rekap Menu"). Kolomnya pakai qty Decimal.
+        Dim dtRekap As New DataTable("RekapMenu")
+        dtRekap.Columns.Add("menu", GetType(String))
+        dtRekap.Columns.Add("qty", GetType(Decimal))
+        dtRekap.Columns.Add("total", GetType(Decimal))
+        If _dtRekap IsNot Nothing Then
+            For Each r As DataRow In _dtRekap.Rows
+                dtRekap.Rows.Add(r("nama_menu").ToString(),
+                                  Convert.ToDecimal(r("qty")),
+                                  Convert.ToDecimal(r("total")))
+            Next
+        End If
+        lr.DataSources.Add(New Microsoft.Reporting.WinForms.ReportDataSource("RekapMenu", dtRekap))
         ' Isi parameter laporan: nama toko dan periode tanggal laporan.
         lr.SetParameters(New Microsoft.Reporting.WinForms.ReportParameter() {
             New Microsoft.Reporting.WinForms.ReportParameter("NamaToko", Pengaturan.NAMA_TOKO),
