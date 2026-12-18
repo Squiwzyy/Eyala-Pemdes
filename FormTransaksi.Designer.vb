@@ -60,12 +60,10 @@ Partial Class FormTransaksi
         Me.TextBox1 = New System.Windows.Forms.TextBox()
         Me.Label1 = New System.Windows.Forms.Label()
         Me.TextBox8 = New System.Windows.Forms.TextBox()
-        Me.btnKurangKeranjang = New System.Windows.Forms.Button()
         Me.Button5 = New System.Windows.Forms.Button()
         Me.Button4 = New System.Windows.Forms.Button()
         Me.cmbMetode = New System.Windows.Forms.ComboBox()
         Me.Label7 = New System.Windows.Forms.Label()
-        Me.btnTambahKeranjang = New System.Windows.Forms.Button()
         Me.btnHapusKeranjang = New System.Windows.Forms.Button()
         CType(Me.DataGridView1, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.GroupBox1.SuspendLayout()
@@ -412,15 +410,6 @@ Partial Class FormTransaksi
         Me.TextBox8.Text = "0"
         Me.TextBox8.TextAlign = System.Windows.Forms.HorizontalAlignment.Right
         '
-        'btnKurangKeranjang
-        '
-        Me.btnKurangKeranjang.Location = New System.Drawing.Point(453, 614)
-        Me.btnKurangKeranjang.Name = "btnKurangKeranjang"
-        Me.btnKurangKeranjang.Size = New System.Drawing.Size(29, 34)
-        Me.btnKurangKeranjang.TabIndex = 33
-        Me.btnKurangKeranjang.Text = "-"
-        Me.btnKurangKeranjang.UseVisualStyleBackColor = True
-        '
         'Button5
         '
         Me.Button5.Location = New System.Drawing.Point(1005, 163)
@@ -460,15 +449,6 @@ Partial Class FormTransaksi
         Me.Label7.TabIndex = 41
         Me.Label7.Text = "Metode Bayar"
         '
-        'btnTambahKeranjang
-        '
-        Me.btnTambahKeranjang.Location = New System.Drawing.Point(415, 614)
-        Me.btnTambahKeranjang.Name = "btnTambahKeranjang"
-        Me.btnTambahKeranjang.Size = New System.Drawing.Size(32, 34)
-        Me.btnTambahKeranjang.TabIndex = 42
-        Me.btnTambahKeranjang.Text = "+"
-        Me.btnTambahKeranjang.UseVisualStyleBackColor = True
-        '
         'btnHapusKeranjang
         '
         Me.btnHapusKeranjang.Location = New System.Drawing.Point(1043, 163)
@@ -483,7 +463,6 @@ Partial Class FormTransaksi
         Me.AutoScaleDimensions = New System.Drawing.SizeF(8.0!, 16.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(1094, 789)
-        Me.Controls.Add(Me.btnTambahKeranjang)
         Me.Controls.Add(Me.btnHapusKeranjang)
         Me.Controls.Add(Me.Label7)
         Me.Controls.Add(Me.cmbMetode)
@@ -493,7 +472,6 @@ Partial Class FormTransaksi
         Me.Controls.Add(Me.Label5)
         Me.Controls.Add(Me.TextBox10)
         Me.Controls.Add(Me.Label4)
-        Me.Controls.Add(Me.btnKurangKeranjang)
         Me.Controls.Add(Me.Button5)
         Me.Controls.Add(Me.TextBox9)
         Me.Controls.Add(Me.TextBox7)
@@ -546,7 +524,6 @@ Partial Class FormTransaksi
     Friend WithEvents TextBox1 As TextBox
     Friend WithEvents Label1 As Label
     Friend WithEvents TextBox8 As TextBox
-    Friend WithEvents btnKurangKeranjang As Button
     Friend WithEvents Button5 As Button
     Friend WithEvents Button4 As Button
     Friend WithEvents cmbMetode As ComboBox
@@ -557,6 +534,5 @@ Partial Class FormTransaksi
     Friend WithEvents cbNoMeja As ComboBox
     Friend WithEvents btnResetMeja As Button
     Friend WithEvents Label9 As Label
-    Friend WithEvents btnTambahKeranjang As Button
     Friend WithEvents btnHapusKeranjang As Button
 End Class
