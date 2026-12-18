@@ -70,6 +70,19 @@ UPDATE menu SET stok = stok - @qty WHERE id_menu = @menu AND stok >= @qty
 ```
 **Fungsi:** menyimpan satu nota (header) + semua itemnya, sekaligus **mengurangi stok** tiap menu. Dijalankan di dalam **satu transaksi DB** (`BeginTransaction`/`Commit`/`Rollback`), jadi header, detail, dan stok konsisten. Predikat `stok >= @qty` menolak penjualan melebihi stok (anti-oversell). `@metode` hanya boleh bernilai `TUNAI` atau `QRIS` (ENUM `metode_bayar`). **Terkait:** `NextKode("TRX-...")` (baris 340) untuk membuat nomor nota.
 
+**Meja terpakai (Dine In):**
+```sql
+-- MuatNomorMeja / MejaTerpakaiHariIni — nomor meja yang sudah dipakai hari ini
+SELECT nomor_meja FROM meja_terpakai WHERE tanggal = CURDATE()
+
+-- Button2_Click — tandai meja terpakai saat simpan DINE IN (dalam trx DB yang sama)
+INSERT IGNORE INTO meja_terpakai (nomor_meja, tanggal) VALUES (@n, CURDATE())
+
+-- BebaskanMeja (tombol Reset Meja) — bebaskan satu nomor
+DELETE FROM meja_terpakai WHERE nomor_meja = @n AND tanggal = CURDATE()
+```
+**Fungsi:** combo meja hanya menampilkan 1..20 yang belum dipakai hari ini; `INSERT IGNORE` mencegah dobel bila dua kasir menyimpan meja sama; **Reset Meja** menghapus penanda (tidak mengubah data transaksi) agar nomor bisa dipakai lagi.
+
 ---
 
 ## FormJenisMenu.vb
@@ -137,8 +150,18 @@ SELECT t.id_transaksi, t.tanggal, p.nama_lengkap AS kasir,
 FROM transaksi t LEFT JOIN pengguna p ON t.id_kasir = p.id_pengguna
 WHERE t.tanggal >= @awal AND t.tanggal < @akhir <klausa>
 ORDER BY t.tanggal
+
+-- AmbilRekapMenu — rekap per nama menu (tab "Rekap Menu" + dataset RDLC RekapMenu)
+SELECT m.nama_menu, COALESCE(SUM(d.jumlah),0) AS qty,
+       COALESCE(SUM(d.sub_total),0) AS total
+FROM detail_transaksi d
+JOIN transaksi t ON d.id_transaksi = t.id_transaksi
+JOIN menu m ON d.id_menu = m.id_menu
+WHERE t.tanggal >= @awal AND t.tanggal < @akhir <klausa>
+GROUP BY d.id_menu, m.nama_menu
+ORDER BY qty DESC, m.nama_menu
 ```
-**Fungsi:** laporan penjualan — ringkasan, total item, dan daftar transaksi (dipakai grid & RDLC). `LEFT JOIN` agar transaksi tanpa kasir tetap muncul.
+**Fungsi:** laporan penjualan — ringkasan, total item, daftar transaksi (grid & RDLC), dan **rekap per menu** (qty + total Rp) untuk tab "Rekap Menu" dan tablix kedua di Report Viewer. `LEFT JOIN` agar transaksi tanpa kasir tetap muncul.
 **`<klausa>`** dari `BangunFilter` (kondisional): `AND t.jenis_pesanan = @jenis`, `AND t.metode_bayar = @metode`, `AND t.id_kasir = @kasir`. Filter tanggal **setengah terbuka**: `>= awal AND < (akhir + 1 hari)`.
 
 ---

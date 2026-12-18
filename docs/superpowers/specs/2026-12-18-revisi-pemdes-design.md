@@ -1,7 +1,7 @@
 # Design — Revisi PEMDES: meja terpakai, tombol qty, rekap menu
 
 Tanggal: 2026-12-18
-Status: menunggu persetujuan
+Status: selesai
 
 ## Tujuan
 1. **Transaksi — nomor meja**: nomor meja yang sudah dipakai (transaksi DINE IN hari ini)

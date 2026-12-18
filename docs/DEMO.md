@@ -36,10 +36,12 @@ Tanda **[A-n]** / **[B-n]** = poin rubrik yang kena di langkah itu.
 
 ### 5. Transaksi (Kasir) — [A-2][A-3][B-7]
 - Login **`kasir01`** → **Transaksi**.
-- **Cari Menu**: ketik kata kunci (mis. "es") → filter `LIKE`. Pilih menu → masuk keranjang.
+- **Cari Menu**: ketik kata kunci (mis. "es") → filter `LIKE`. Pilih menu, isi **Jumlah**, lalu tekan tombol **+** di baris input untuk masuk keranjang.
 - (Lihat kolom **Stok**.) Menu dengan stok 0 tampil merah + "HABIS" dan **tak bisa dipilih**.
 - Metode bayar baru **bisa dipilih setelah ada menu** di keranjang (sebelum itu combobox abu-abu).
-- Isi nama pelanggan, pilih **Dine In** + meja, metode **TUNAI**.
+- Isi nama pelanggan, pilih **Dine In** + nomor meja. Nomor meja yang sudah terpakai hari ini **tidak muncul** di combo.
+- Tombol **Reset Meja** → pilih nomor dari daftar meja terpakai → **Bebaskan** → nomor itu muncul lagi di combo (data transaksi tidak berubah).
+- Pilih metode **TUNAI**.
 - Bayar **kurang** dari total → ditolak. Bayar **pas/lebih** → simpan → **struk muncul**.
 - Ganti metode bayar jadi **QRIS** → muncul **popup gambar QR QRIS** (tinggal di-scan). Metode sah hanya **TUNAI** dan **QRIS**.
 - *Jelaskan:* simpan header+detail dalam **satu transaksi DB** (commit/rollback), sekaligus kurangi stok menu.
@@ -52,7 +54,8 @@ Tanda **[A-n]** / **[B-n]** = poin rubrik yang kena di langkah itu.
 ### 7. Report — [A-5][B-7]
 - Login **`owner`** → **Laporan**.
 - Atur filter (tanggal/kasir/metode) → **Tampilkan** → grid + KPI terisi.
-- Pindah tab **Report Viewer** (RDLC `DaftarTransaksi.rdlc`) → **Print / Export PDF**.
+- Pindah tab **Rekap Menu** → tabel **Nama Menu | Total Terjual (qty) | Total Rp** sesuai filter.
+- Pindah tab **Report Viewer** (RDLC `DaftarTransaksi.rdlc`) → memuat **dua tabel**: daftar transaksi + **Rekap Menu** di bawahnya → **Print / Export PDF**.
 - *(Bonus)* buka **Dashboard**: omzet, jumlah transaksi, menu terlaris otomatis.
 - *Jelaskan:* filter tanggal setengah terbuka (`>= awal AND < akhir`).
 
