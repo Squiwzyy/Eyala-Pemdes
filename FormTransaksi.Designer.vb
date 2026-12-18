@@ -48,6 +48,7 @@ Partial Class FormTransaksi
         Me.SubTotal = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.GroupBox1 = New System.Windows.Forms.GroupBox()
         Me.cbNoMeja = New System.Windows.Forms.ComboBox()
+        Me.btnResetMeja = New System.Windows.Forms.Button()
         Me.Label9 = New System.Windows.Forms.Label()
         Me.rbTakeAway = New System.Windows.Forms.RadioButton()
         Me.rbDineIn = New System.Windows.Forms.RadioButton()
@@ -271,6 +272,7 @@ Partial Class FormTransaksi
         'GroupBox1
         '
         Me.GroupBox1.Controls.Add(Me.cbNoMeja)
+        Me.GroupBox1.Controls.Add(Me.btnResetMeja)
         Me.GroupBox1.Controls.Add(Me.Label9)
         Me.GroupBox1.Controls.Add(Me.rbTakeAway)
         Me.GroupBox1.Controls.Add(Me.rbDineIn)
@@ -297,6 +299,15 @@ Partial Class FormTransaksi
         Me.cbNoMeja.Name = "cbNoMeja"
         Me.cbNoMeja.Size = New System.Drawing.Size(300, 28)
         Me.cbNoMeja.TabIndex = 41
+        '
+        'btnResetMeja
+        '
+        Me.btnResetMeja.Location = New System.Drawing.Point(970, 87)
+        Me.btnResetMeja.Name = "btnResetMeja"
+        Me.btnResetMeja.Size = New System.Drawing.Size(96, 28)
+        Me.btnResetMeja.TabIndex = 42
+        Me.btnResetMeja.Text = "Reset Meja"
+        Me.btnResetMeja.UseVisualStyleBackColor = True
         '
         'Label9
         '
@@ -544,6 +555,7 @@ Partial Class FormTransaksi
     Friend WithEvents rbDineIn As RadioButton
     Friend WithEvents Label8 As Label
     Friend WithEvents cbNoMeja As ComboBox
+    Friend WithEvents btnResetMeja As Button
     Friend WithEvents Label9 As Label
     Friend WithEvents btnTambahKeranjang As Button
     Friend WithEvents btnHapusKeranjang As Button

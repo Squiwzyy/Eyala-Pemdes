@@ -1,5 +1,6 @@
 ﻿Imports MySql.Data.MySqlClient
 Imports System.Data
+Imports System.Collections.Generic
 
 Public Class FormTransaksi
 
@@ -168,7 +169,12 @@ Public Class FormTransaksi
         Label9.Top = ATAS_ISI_GROUP + TINGGI_BARIS_ATAS * 2 + (TINGGI_BARIS_ATAS - Label9.Height) \ 2
         cbNoMeja.Left = inputKanan
         cbNoMeja.Top = ATAS_ISI_GROUP + TINGGI_BARIS_ATAS * 2 + (TINGGI_BARIS_ATAS - cbNoMeja.Height) \ 2
-        cbNoMeja.Width = lebarInputKanan
+        ' Sisakan ruang di kanan untuk tombol Reset Meja.
+        Dim lebarReset As Integer = 96
+        cbNoMeja.Width = Math.Max(80, lebarInputKanan - lebarReset - 6)
+        btnResetMeja.Left = cbNoMeja.Right + 6
+        btnResetMeja.Top = cbNoMeja.Top
+        btnResetMeja.Width = lebarReset
     End Sub
 
     ' Mengatur tata letak blok pembayaran di kanan bawah form.
@@ -347,7 +353,9 @@ Public Class FormTransaksi
         TextBox12.Text = "0"
 
         ' Dine In default, meja kosong, metode bayar kembali ke Tunai.
+        ' Muat ulang daftar meja supaya nomor yang sudah terpakai hari ini tak muncul.
         rbDineIn.Checked = True
+        MuatNomorMeja()
         cbNoMeja.SelectedIndex = -1
         cbNoMeja.Enabled = True
         If cmbMetode.Items.Count > 0 Then cmbMetode.SelectedIndex = 0
@@ -367,6 +375,106 @@ Public Class FormTransaksi
         End Try
 
         TextBox3.Focus()
+    End Sub
+
+    ' Mengisi ulang combo Nomor Meja dengan nomor 1..20 dikurangi nomor yang
+    ' tercatat sudah terpakai hari ini di tabel meja_terpakai. Angka 1..20 tetap
+    ' jadi sumbernya, jadi nomor yang dibebaskan (Reset Meja) otomatis muncul lagi.
+    Private Sub MuatNomorMeja()
+        Dim terpakai As DataTable = MejaTerpakaiHariIni()
+        Dim dipakai As New List(Of String)()
+        If terpakai IsNot Nothing Then
+            For Each r As DataRow In terpakai.Rows
+                dipakai.Add(r("nomor_meja").ToString())
+            Next
+        End If
+
+        cbNoMeja.Items.Clear()
+        For i As Integer = 1 To 20
+            Dim nomor As String = i.ToString()
+            If Not dipakai.Contains(nomor) Then cbNoMeja.Items.Add(nomor)
+        Next
+    End Sub
+
+    ' Mengambil daftar nomor meja yang sudah terpakai pada tanggal hari ini.
+    ' Dipakai oleh combo (untuk disembunyikan) dan oleh dialog Reset Meja.
+    ' Bila query gagal, tampilkan pesan error dan kembalikan Nothing.
+    Private Function MejaTerpakaiHariIni() As DataTable
+        Try
+            Return AmbilData("SELECT nomor_meja FROM meja_terpakai WHERE tanggal = CURDATE()")
+        Catch ex As Exception
+            MessageBox.Show("Gagal membaca daftar meja terpakai: " & ex.Message, "Error",
+                            MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Return Nothing
+        End Try
+    End Function
+
+    ' Membebaskan satu nomor meja hari ini: hapus penandanya dari meja_terpakai,
+    ' lalu muat ulang combo supaya nomor itu bisa dipilih lagi. Tidak menyentuh data transaksi.
+    Private Sub BebaskanMeja(nomor As String)
+        If String.IsNullOrWhiteSpace(nomor) Then Exit Sub
+        Try
+            Jalankan("DELETE FROM meja_terpakai WHERE nomor_meja = @n AND tanggal = CURDATE()", P("@n", nomor))
+            MuatNomorMeja()
+        Catch ex As Exception
+            MessageBox.Show("Gagal membebaskan meja " & nomor & ": " & ex.Message, "Error",
+                            MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
+    End Sub
+
+    ' Menangani klik tombol "Reset Meja".
+    ' Membuka dialog kecil berisi daftar nomor meja yang terpakai hari ini.
+    ' Pilih satu nomor lalu tekan "Bebaskan" untuk memakainya kembali.
+    Private Sub btnResetMeja_Click(sender As Object, e As EventArgs) Handles btnResetMeja.Click
+        Dim terpakai As DataTable = MejaTerpakaiHariIni()
+        If terpakai Is Nothing Then Exit Sub
+        If terpakai.Rows.Count = 0 Then
+            MessageBox.Show("Tidak ada meja yang terpakai hari ini.", "Reset Meja",
+                            MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Exit Sub
+        End If
+
+        Using dlg As New Form()
+            dlg.Text = "Reset Meja"
+            dlg.FormBorderStyle = FormBorderStyle.FixedDialog
+            dlg.StartPosition = FormStartPosition.CenterParent
+            dlg.MinimizeBox = False
+            dlg.MaximizeBox = False
+            dlg.ClientSize = New Size(220, 300)
+
+            Dim lbl As New Label()
+            lbl.Text = "Pilih nomor meja yang mau dibebaskan:"
+            lbl.AutoSize = False
+            lbl.SetBounds(12, 12, 196, 20)
+            dlg.Controls.Add(lbl)
+
+            Dim lst As New ListBox()
+            lst.SetBounds(12, 38, 196, 208)
+            For Each r As DataRow In terpakai.Rows
+                lst.Items.Add(r("nomor_meja").ToString())
+            Next
+            If lst.Items.Count > 0 Then lst.SelectedIndex = 0
+            dlg.Controls.Add(lst)
+
+            Dim btnBebas As New Button()
+            btnBebas.Text = "Bebaskan"
+            btnBebas.SetBounds(12, 256, 96, 30)
+            btnBebas.DialogResult = DialogResult.OK
+            dlg.Controls.Add(btnBebas)
+
+            Dim btnTutup As New Button()
+            btnTutup.Text = "Tutup"
+            btnTutup.SetBounds(112, 256, 96, 30)
+            btnTutup.DialogResult = DialogResult.Cancel
+            dlg.Controls.Add(btnTutup)
+
+            dlg.AcceptButton = btnBebas
+            dlg.CancelButton = btnTutup
+
+            If dlg.ShowDialog(Me) = DialogResult.OK AndAlso lst.SelectedItem IsNot Nothing Then
+                BebaskanMeja(lst.SelectedItem.ToString())
+            End If
+        End Using
     End Sub
 
     ' Mengosongkan baris input menu di bawah grid.
@@ -855,6 +963,16 @@ Public Class FormTransaksi
                 cmd.Parameters.AddWithValue("@kasir", Sesi.IdPengguna)
                 cmd.ExecuteNonQuery()
             End Using
+
+            ' Tandai nomor meja terpakai untuk DINE IN hari ini. INSERT IGNORE supaya
+            ' dua kasir yang menyimpan meja sama tidak membuat error/duplikat.
+            If jenis = "DINE IN" AndAlso meja IsNot DBNull.Value Then
+                Using cmd As New MySqlCommand(
+                    "INSERT IGNORE INTO meja_terpakai (nomor_meja, tanggal) VALUES (@n, CURDATE())", conn, tr)
+                    cmd.Parameters.AddWithValue("@n", meja)
+                    cmd.ExecuteNonQuery()
+                End Using
+            End If
 
             ' Simpan detail transaksi
             For Each row As DataGridViewRow In DataGridView1.Rows
