@@ -23,6 +23,7 @@ Partial Class FormLaporan
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Dim DataGridViewCellStyle1 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle2 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
         Me.lblTitle = New System.Windows.Forms.Label()
         Me.pnlFilter = New System.Windows.Forms.Panel()
         Me.btnDetail = New System.Windows.Forms.Button()
@@ -64,9 +65,14 @@ Partial Class FormLaporan
         Me.cMeja = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.cMetode = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.cTotal = New System.Windows.Forms.DataGridViewTextBoxColumn()
+        Me.dgvRekap = New System.Windows.Forms.DataGridView()
+        Me.cNamaMenu = New System.Windows.Forms.DataGridViewTextBoxColumn()
+        Me.cQtyRekap = New System.Windows.Forms.DataGridViewTextBoxColumn()
+        Me.cTotalRekap = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.tabLaporan = New System.Windows.Forms.TabControl()
         Me.tabData = New System.Windows.Forms.TabPage()
         Me.tabPratinjau = New System.Windows.Forms.TabPage()
+        Me.tabRekap = New System.Windows.Forms.TabPage()
         Me.ReportViewer1 = New Microsoft.Reporting.WinForms.ReportViewer()
         Me.pnlFilter.SuspendLayout()
         Me.Panel1.SuspendLayout()
@@ -492,6 +498,7 @@ Partial Class FormLaporan
             Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.tabLaporan.Controls.Add(Me.tabData)
         Me.tabLaporan.Controls.Add(Me.tabPratinjau)
+        Me.tabLaporan.Controls.Add(Me.tabRekap)
         Me.tabLaporan.Location = New System.Drawing.Point(19, 327)
         Me.tabLaporan.Name = "tabLaporan"
         Me.tabLaporan.SelectedIndex = 0
@@ -528,6 +535,61 @@ Partial Class FormLaporan
         Me.ReportViewer1.ServerReport.BearerToken = Nothing
         Me.ReportViewer1.Size = New System.Drawing.Size(1036, 305)
         Me.ReportViewer1.TabIndex = 0
+        '
+        'tabRekap
+        '
+        Me.tabRekap.Controls.Add(Me.dgvRekap)
+        Me.tabRekap.Location = New System.Drawing.Point(4, 25)
+        Me.tabRekap.Name = "tabRekap"
+        Me.tabRekap.Padding = New System.Windows.Forms.Padding(3)
+        Me.tabRekap.Size = New System.Drawing.Size(1042, 311)
+        Me.tabRekap.TabIndex = 2
+        Me.tabRekap.Text = "Rekap Menu"
+        Me.tabRekap.UseVisualStyleBackColor = True
+        '
+        'dgvRekap
+        '
+        Me.dgvRekap.AllowUserToAddRows = False
+        Me.dgvRekap.AllowUserToDeleteRows = False
+        Me.dgvRekap.AllowUserToResizeColumns = False
+        Me.dgvRekap.AllowUserToResizeRows = False
+        Me.dgvRekap.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill
+        Me.dgvRekap.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        Me.dgvRekap.Columns.AddRange(New System.Windows.Forms.DataGridViewColumn() {Me.cNamaMenu, Me.cQtyRekap, Me.cTotalRekap})
+        Me.dgvRekap.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.dgvRekap.Location = New System.Drawing.Point(3, 3)
+        Me.dgvRekap.MultiSelect = False
+        Me.dgvRekap.Name = "dgvRekap"
+        Me.dgvRekap.ReadOnly = True
+        Me.dgvRekap.RowHeadersVisible = False
+        Me.dgvRekap.RowHeadersWidth = 51
+        Me.dgvRekap.RowTemplate.Height = 24
+        Me.dgvRekap.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
+        Me.dgvRekap.Size = New System.Drawing.Size(1036, 305)
+        Me.dgvRekap.TabIndex = 0
+        '
+        'cNamaMenu
+        '
+        Me.cNamaMenu.HeaderText = "Nama Menu"
+        Me.cNamaMenu.MinimumWidth = 6
+        Me.cNamaMenu.Name = "cNamaMenu"
+        Me.cNamaMenu.ReadOnly = True
+        '
+        'cQtyRekap
+        '
+        DataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight
+        Me.cQtyRekap.DefaultCellStyle = DataGridViewCellStyle2
+        Me.cQtyRekap.HeaderText = "Total Terjual"
+        Me.cQtyRekap.MinimumWidth = 6
+        Me.cQtyRekap.Name = "cQtyRekap"
+        Me.cQtyRekap.ReadOnly = True
+        '
+        'cTotalRekap
+        '
+        Me.cTotalRekap.HeaderText = "Total Rp"
+        Me.cTotalRekap.MinimumWidth = 6
+        Me.cTotalRekap.Name = "cTotalRekap"
+        Me.cTotalRekap.ReadOnly = True
         '
         'FormLaporan
         '
@@ -602,6 +664,8 @@ Partial Class FormLaporan
     Friend WithEvents tabLaporan As TabControl
     Friend WithEvents tabData As TabPage
     Friend WithEvents tabPratinjau As TabPage
+    Friend WithEvents tabRekap As TabPage
+    Friend WithEvents dgvRekap As DataGridView
     Friend WithEvents ReportViewer1 As Microsoft.Reporting.WinForms.ReportViewer
     Friend WithEvents cNo As DataGridViewTextBoxColumn
     Friend WithEvents cTanggal As DataGridViewTextBoxColumn
@@ -611,4 +675,7 @@ Partial Class FormLaporan
     Friend WithEvents cMeja As DataGridViewTextBoxColumn
     Friend WithEvents cMetode As DataGridViewTextBoxColumn
     Friend WithEvents cTotal As DataGridViewTextBoxColumn
+    Friend WithEvents cNamaMenu As DataGridViewTextBoxColumn
+    Friend WithEvents cQtyRekap As DataGridViewTextBoxColumn
+    Friend WithEvents cTotalRekap As DataGridViewTextBoxColumn
 End Class

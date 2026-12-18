@@ -7,6 +7,9 @@ Imports System.Drawing.Printing
 
 Public Class FormLaporan
 
+    ' Hasil query rekap per menu untuk filter aktif. Dipakai tab "Rekap Menu" dan Report Viewer.
+    Private _dtRekap As DataTable
+
     ' Dipanggil otomatis saat form laporan pertama kali dibuka.
     ' Mempersiapkan form: mengisi pilihan filter, mengatur tanggal default,
     ' dan mematikan tombol Detail (karena belum ada baris terpilih).
@@ -135,6 +138,10 @@ Public Class FormLaporan
                 "WHERE t.tanggal >= @awal AND t.tanggal < @akhir" & klausa & " ORDER BY t.tanggal", prmA)
             IsiGrid(dtTrx)
 
+            ' Rekap per menu -> tab "Rekap Menu" (+ dipakai Report Viewer).
+            _dtRekap = AmbilRekapMenu(klausa, prmA)
+            IsiRekap(_dtRekap)
+
             ' Kartu KPI
             lblKpi4Val.Text = "Rp " & FormatRupiah(total)
             Label11.Text = jml.ToString()
@@ -173,6 +180,33 @@ Public Class FormLaporan
                 If(IsDBNull(r("nomor_meja")) OrElse r("nomor_meja").ToString() = "", "-", r("nomor_meja").ToString()),
                 r("metode_bayar").ToString(),
                 "Rp " & FormatRupiah(Convert.ToDecimal(r("grand_total"))))
+        Next
+    End Sub
+
+    ' Mengambil rekap jumlah dan nilai per nama menu sesuai filter yang sedang aktif.
+    ' Query memakai klausa + parameter yang sama dengan daftar transaksi (BangunFilter),
+    ' lalu mengelompokkan per menu. SUM di-COALESCE supaya tak pernah NULL.
+    Private Function AmbilRekapMenu(klausa As String, prmA() As MySqlParameter) As DataTable
+        Return AmbilData(
+            "SELECT m.nama_menu, COALESCE(SUM(d.jumlah),0) AS qty, " &
+            "COALESCE(SUM(d.sub_total),0) AS total " &
+            "FROM detail_transaksi d " &
+            "JOIN transaksi t ON d.id_transaksi = t.id_transaksi " &
+            "JOIN menu m ON d.id_menu = m.id_menu " &
+            "WHERE t.tanggal >= @awal AND t.tanggal < @akhir" & klausa & " " &
+            "GROUP BY d.id_menu, m.nama_menu ORDER BY qty DESC, m.nama_menu", prmA)
+    End Function
+
+    ' Mengisi grid dgvRekap dengan hasil rekap per menu.
+    ' Kolom: Nama Menu | Total Terjual (qty) | Total Rp (difilter, diformat rupiah).
+    Private Sub IsiRekap(dt As DataTable)
+        dgvRekap.Rows.Clear()
+        If dt Is Nothing Then Return
+        For Each r As DataRow In dt.Rows
+            dgvRekap.Rows.Add(
+                r("nama_menu").ToString(),
+                Convert.ToInt32(r("qty")).ToString(),
+                "Rp " & FormatRupiah(Convert.ToDecimal(r("total"))))
         Next
     End Sub
 
