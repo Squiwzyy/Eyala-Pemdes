@@ -1036,17 +1036,20 @@ Public Class QtyNumericUpDown
         End Get
     End Property
 
-    ' Mengosongkan tampilan Jumlah. Nilai internal diturunkan ke Minimum (0).
+    ' Mengosongkan tampilan Jumlah. Nilai internal diturunkan ke 0 agar bisa disembunyikan.
     Public Sub Kosongkan()
-        Value = Minimum
+        Minimum = 0
+        Value = 0
         _kosong = True
         Text = ""
     End Sub
 
     ' Saat nilai berubah (dari kode, tombol panah, atau ketikan yang valid),
     ' status kosong dilepas dan teks ditampilkan normal lagi.
+    ' Begitu nilai >= 1 (menu sudah dipilih), batas bawah dikunci ke 1 agar tak bisa turun ke 0.
     Protected Overrides Sub OnValueChanged(e As EventArgs)
         _kosong = False
+        If Value >= 1 AndAlso Minimum < 1 Then Minimum = 1
         MyBase.OnValueChanged(e)
     End Sub
 
