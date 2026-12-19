@@ -61,6 +61,10 @@
         <CommandText>/* Local Query */</CommandText>
       </Query>
       <Fields>
+        <Field Name="jenis">
+          <DataField>jenis</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
         <Field Name="menu">
           <DataField>menu</DataField>
           <rd:TypeName>System.String</rd:TypeName>
@@ -975,7 +979,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>Nama Menu</Value>
+                                  <Value>Transaksi / Menu</Value>
                                   <Style />
                                 </TextRun>
                               </TextRuns>
@@ -1005,7 +1009,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>Total Terjual</Value>
+                                  <Value>Qty</Value>
                                   <Style />
                                 </TextRun>
                               </TextRuns>
@@ -1038,7 +1042,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>Total Rp</Value>
+                                  <Value>Sub Total Rp</Value>
                                   <Style />
                                 </TextRun>
                               </TextRuns>
@@ -1084,12 +1088,14 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
+                            <BackgroundColor>=IIF(Fields!jenis.Value = "H", "Gainsboro", "White")</BackgroundColor>
                             <Border>
                               <Color>Silver</Color>
                               <Style>Solid</Style>
                             </Border>
                             <FontFamily>Segoe UI</FontFamily>
                             <FontSize>9pt</FontSize>
+                            <FontWeight>=IIF(Fields!jenis.Value = "H", "Bold", "Normal")</FontWeight>
                             <PaddingLeft>3pt</PaddingLeft>
                             <PaddingRight>3pt</PaddingRight>
                             <VerticalAlign>Middle</VerticalAlign>
@@ -1104,7 +1110,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>=Fields!qty.Value</Value>
+                                  <Value>=IIF(Fields!jenis.Value = "D", CStr(Fields!qty.Value), "")</Value>
                                   <Style />
                                 </TextRun>
                               </TextRuns>
@@ -1114,12 +1120,14 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
+                            <BackgroundColor>=IIF(Fields!jenis.Value = "H", "Gainsboro", "White")</BackgroundColor>
                             <Border>
                               <Color>Silver</Color>
                               <Style>Solid</Style>
                             </Border>
                             <FontFamily>Segoe UI</FontFamily>
                             <FontSize>9pt</FontSize>
+                            <FontWeight>=IIF(Fields!jenis.Value = "H", "Bold", "Normal")</FontWeight>
                             <PaddingLeft>3pt</PaddingLeft>
                             <PaddingRight>3pt</PaddingRight>
                             <TextAlign>Right</TextAlign>
@@ -1135,7 +1143,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>="Rp " &amp; Format(Fields!total.Value, "#,##0")</Value>
+                                  <Value>=IIF(Fields!jenis.Value = "D", "Rp " &amp; Format(Fields!total.Value, "#,##0"), "")</Value>
                                   <Style />
                                 </TextRun>
                               </TextRuns>
@@ -1145,12 +1153,14 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
+                            <BackgroundColor>=IIF(Fields!jenis.Value = "H", "Gainsboro", "White")</BackgroundColor>
                             <Border>
                               <Color>Silver</Color>
                               <Style>Solid</Style>
                             </Border>
                             <FontFamily>Segoe UI</FontFamily>
                             <FontSize>9pt</FontSize>
+                            <FontWeight>=IIF(Fields!jenis.Value = "H", "Bold", "Normal")</FontWeight>
                             <PaddingLeft>3pt</PaddingLeft>
                             <PaddingRight>3pt</PaddingRight>
                             <TextAlign>Right</TextAlign>
