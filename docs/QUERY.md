@@ -151,17 +151,16 @@ FROM transaksi t LEFT JOIN pengguna p ON t.id_kasir = p.id_pengguna
 WHERE t.tanggal >= @awal AND t.tanggal < @akhir <klausa>
 ORDER BY t.tanggal
 
--- AmbilRekapMenu — rekap per nama menu (tab "Rekap Menu" + dataset RDLC RekapMenu)
-SELECT m.nama_menu, COALESCE(SUM(d.jumlah),0) AS qty,
-       COALESCE(SUM(d.sub_total),0) AS total
+-- AmbilRekapMenu — rincian menu per transaksi (tab "Rekap Menu" + dataset RDLC RekapMenu)
+SELECT t.id_transaksi, t.tanggal, t.grand_total, m.nama_menu,
+       COALESCE(d.jumlah,0) AS qty, COALESCE(d.sub_total,0) AS total
 FROM detail_transaksi d
 JOIN transaksi t ON d.id_transaksi = t.id_transaksi
 JOIN menu m ON d.id_menu = m.id_menu
 WHERE t.tanggal >= @awal AND t.tanggal < @akhir <klausa>
-GROUP BY d.id_menu, m.nama_menu
-ORDER BY qty DESC, m.nama_menu
+ORDER BY t.tanggal, t.id_transaksi, d.id_detail
 ```
-**Fungsi:** laporan penjualan — ringkasan, total item, daftar transaksi (grid & RDLC), dan **rekap per menu** (qty + total Rp) untuk tab "Rekap Menu" dan tablix kedua di Report Viewer. `LEFT JOIN` agar transaksi tanpa kasir tetap muncul.
+**Fungsi:** laporan penjualan — ringkasan, total item, daftar transaksi (grid & RDLC), dan **rekap menu per transaksi** untuk tab "Rekap Menu" dan tablix kedua di Report Viewer. Tiap transaksi ditampilkan sebagai baris header (ID + tanggal + grand total) diikuti rincian menunya (Nama Menu | Qty | Sub Total Rp). `LEFT JOIN` agar transaksi tanpa kasir tetap muncul.
 **`<klausa>`** dari `BangunFilter` (kondisional): `AND t.jenis_pesanan = @jenis`, `AND t.metode_bayar = @metode`, `AND t.id_kasir = @kasir`. Filter tanggal **setengah terbuka**: `>= awal AND < (akhir + 1 hari)`.
 
 ---

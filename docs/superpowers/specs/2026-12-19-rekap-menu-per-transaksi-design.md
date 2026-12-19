@@ -1,7 +1,7 @@
 # Design — Rekap Menu dikelompokkan per transaksi
 
 Tanggal: 2026-12-19
-Status: disetujui
+Status: selesai
 
 ## Tujuan
 Tab **Rekap Menu** dan tabel rekap di Report Viewer menampilkan menu **per transaksi**

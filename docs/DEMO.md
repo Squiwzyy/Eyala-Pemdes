@@ -55,8 +55,8 @@ Tanda **[A-n]** / **[B-n]** = poin rubrik yang kena di langkah itu.
 ### 7. Report — [A-5][B-7]
 - Login **`owner`** → **Laporan**.
 - Atur filter (tanggal/kasir/metode) → **Tampilkan** → grid + KPI terisi.
-- Pindah tab **Rekap Menu** → tabel **Nama Menu | Total Terjual (qty) | Total Rp** sesuai filter.
-- Pindah tab **Report Viewer** (RDLC `DaftarTransaksi.rdlc`) → memuat **dua tabel**: daftar transaksi + **Rekap Menu** di bawahnya → **Print / Export PDF**.
+- Pindah tab **Rekap Menu** → rincian menu **per transaksi** sesuai filter: baris header transaksi (ID + tanggal + Total Rp, tebal/latar abu), lalu baris menu (**Nama Menu | Qty | Sub Total Rp**) di bawahnya.
+- Pindah tab **Report Viewer** (RDLC `DaftarTransaksi.rdlc`) → memuat **dua tabel**: daftar transaksi + **Rekap Menu per transaksi** di bawahnya → **Print / Export PDF**.
 - *(Bonus)* buka **Dashboard**: omzet, jumlah transaksi, menu terlaris otomatis.
 - *Jelaskan:* filter tanggal setengah terbuka (`>= awal AND < akhir`).
 
