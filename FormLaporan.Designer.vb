@@ -570,7 +570,7 @@ Partial Class FormLaporan
         '
         'cNamaMenu
         '
-        Me.cNamaMenu.HeaderText = "Nama Menu"
+        Me.cNamaMenu.HeaderText = "Transaksi / Menu"
         Me.cNamaMenu.MinimumWidth = 6
         Me.cNamaMenu.Name = "cNamaMenu"
         Me.cNamaMenu.ReadOnly = True
@@ -579,14 +579,14 @@ Partial Class FormLaporan
         '
         DataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight
         Me.cQtyRekap.DefaultCellStyle = DataGridViewCellStyle2
-        Me.cQtyRekap.HeaderText = "Total Terjual"
+        Me.cQtyRekap.HeaderText = "Qty"
         Me.cQtyRekap.MinimumWidth = 6
         Me.cQtyRekap.Name = "cQtyRekap"
         Me.cQtyRekap.ReadOnly = True
         '
         'cTotalRekap
         '
-        Me.cTotalRekap.HeaderText = "Total Rp"
+        Me.cTotalRekap.HeaderText = "Sub Total Rp"
         Me.cTotalRekap.MinimumWidth = 6
         Me.cTotalRekap.Name = "cTotalRekap"
         Me.cTotalRekap.ReadOnly = True

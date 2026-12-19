@@ -7,7 +7,8 @@ Imports System.Drawing.Printing
 
 Public Class FormLaporan
 
-    ' Hasil query rekap per menu untuk filter aktif. Dipakai tab "Rekap Menu" dan Report Viewer.
+    ' Hasil query rincian menu per transaksi untuk filter aktif.
+    ' Dipakai tab "Rekap Menu" dan Report Viewer.
     Private _dtRekap As DataTable
 
     ' Dipanggil otomatis saat form laporan pertama kali dibuka.
@@ -138,7 +139,7 @@ Public Class FormLaporan
                 "WHERE t.tanggal >= @awal AND t.tanggal < @akhir" & klausa & " ORDER BY t.tanggal", prmA)
             IsiGrid(dtTrx)
 
-            ' Rekap per menu -> tab "Rekap Menu" (+ dipakai Report Viewer).
+            ' Rekap menu per transaksi -> tab "Rekap Menu" (+ dipakai Report Viewer).
             _dtRekap = AmbilRekapMenu(klausa, prmA)
             IsiRekap(_dtRekap)
 
@@ -183,28 +184,48 @@ Public Class FormLaporan
         Next
     End Sub
 
-    ' Mengambil rekap jumlah dan nilai per nama menu sesuai filter yang sedang aktif.
+    ' Mengambil rincian menu per transaksi sesuai filter yang sedang aktif.
     ' Query memakai klausa + parameter yang sama dengan daftar transaksi (BangunFilter),
-    ' lalu mengelompokkan per menu. SUM di-COALESCE supaya tak pernah NULL.
+    ' satu baris = satu item menu dalam satu transaksi, urut tanggal lalu ID transaksi.
     Private Function AmbilRekapMenu(klausa As String, prmA() As MySqlParameter) As DataTable
         Return AmbilData(
-            "SELECT m.nama_menu, COALESCE(SUM(d.jumlah),0) AS qty, " &
-            "COALESCE(SUM(d.sub_total),0) AS total " &
+            "SELECT t.id_transaksi, t.tanggal, t.grand_total, m.nama_menu, " &
+            "COALESCE(d.jumlah,0) AS qty, COALESCE(d.sub_total,0) AS total " &
             "FROM detail_transaksi d " &
             "JOIN transaksi t ON d.id_transaksi = t.id_transaksi " &
             "JOIN menu m ON d.id_menu = m.id_menu " &
             "WHERE t.tanggal >= @awal AND t.tanggal < @akhir" & klausa & " " &
-            "GROUP BY d.id_menu, m.nama_menu ORDER BY qty DESC, m.nama_menu", prmA)
+            "ORDER BY t.tanggal, t.id_transaksi, d.id_detail", prmA)
     End Function
 
-    ' Mengisi grid dgvRekap dengan hasil rekap per menu.
-    ' Kolom: Nama Menu | Total Terjual (qty) | Total Rp (difilter, diformat rupiah).
+    ' Menyusun teks header satu transaksi untuk rekap menu:
+    ' "ID - dd/MM/yyyy HH:mm - Total Rp <grand_total>".
+    ' Dipakai bersama oleh grid "Rekap Menu" dan Report Viewer supaya formatnya sama.
+    Private Function HeaderTransaksiRekap(r As DataRow) As String
+        Dim totalTrx As Decimal = If(IsDBNull(r("grand_total")), 0D, Convert.ToDecimal(r("grand_total")))
+        Return r("id_transaksi").ToString() & " - " &
+               Convert.ToDateTime(r("tanggal")).ToString("dd/MM/yyyy HH:mm") & " - Total Rp " &
+               FormatRupiah(totalTrx)
+    End Function
+
+    ' Mengisi grid dgvRekap dengan rincian menu yang dikelompokkan per transaksi.
+    ' Tiap transaksi diawali baris header (ID, tanggal, grand total; bold + latar abu),
+    ' lalu baris detail menu: Nama Menu | Qty | Sub Total Rp.
     Private Sub IsiRekap(dt As DataTable)
         dgvRekap.Rows.Clear()
         If dt Is Nothing Then Return
+        Dim idLalu As String = Nothing
         For Each r As DataRow In dt.Rows
+            Dim idTrx As String = r("id_transaksi").ToString()
+            If idTrx <> idLalu Then
+                Dim idxHeader As Integer = dgvRekap.Rows.Add(HeaderTransaksiRekap(r), "", "")
+                Dim barisHeader As DataGridViewRow = dgvRekap.Rows(idxHeader)
+                barisHeader.DefaultCellStyle.Font = New Font(dgvRekap.Font, FontStyle.Bold)
+                barisHeader.DefaultCellStyle.BackColor = Color.Gainsboro
+                idLalu = idTrx
+            End If
             dgvRekap.Rows.Add(
-                r("nama_menu").ToString(),
+                "  " & r("nama_menu").ToString(),
                 Convert.ToInt32(r("qty")).ToString(),
                 "Rp " & FormatRupiah(Convert.ToDecimal(r("total"))))
         Next
