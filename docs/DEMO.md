@@ -36,7 +36,7 @@ Tanda **[A-n]** / **[B-n]** = poin rubrik yang kena di langkah itu.
 
 ### 5. Transaksi (Kasir) — [A-2][A-3][B-7]
 - Login **`kasir01`** → **Transaksi**.
-- **Cari Menu**: ketik kata kunci (mis. "es") → filter `LIKE`. Pilih menu, atur **Jumlah** (NumericUpDown), lalu tekan tombol **+** di baris input untuk masuk keranjang.
+- **Cari Menu**: ketik kata kunci (mis. "es") → filter `LIKE`. Sebelum menu dipilih, **Jumlah** dan **Sub Total** tampil kosong; setelah menu dipilih keduanya terisi (Jumlah = 1). Atur **Jumlah** (NumericUpDown), lalu tekan tombol **+** di baris input untuk masuk keranjang; baris input kembali kosong.
 - **Edit jumlah**: klik satu baris di tabel keranjang → baris input terisi lagi → ubah **Jumlah** → tekan **+** → jumlah baris itu di-set ke nilai baru (bukan ditambah). Tombol **−** menghapus baris terpilih.
 - (Lihat kolom **Stok**.) Menu dengan stok 0 tampil merah + "HABIS" dan **tak bisa dipilih**.
 - Metode bayar baru **bisa dipilih setelah ada menu** di keranjang (sebelum itu combobox abu-abu).

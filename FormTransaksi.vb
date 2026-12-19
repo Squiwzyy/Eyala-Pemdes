@@ -470,22 +470,22 @@ Public Class FormTransaksi
 
     ' Mengosongkan baris input menu di bawah grid.
     ' Dipakai setelah menu ditambahkan ke keranjang atau saat form direset.
-    ' Kolom Jumlah (TextBox7) diisi default "1" supaya kasir tak perlu ketik ulang untuk 1 porsi.
-    ' Kolom Sub Total (TextBox9) dikosongkan, tetapi diisi "0".
+    ' Kolom Jumlah (TextBox7) dan Sub Total (TextBox9) dikosongkan dulu;
+    ' keduanya baru terisi saat menu dipilih atau baris keranjang diklik.
     Private Sub BersihBarisInput()
         TextBox4.Clear()
         TextBox5.Clear()
         TextBox6.Clear()
-        TextBox7.Value = 1
+        TextBox7.Kosongkan()
         TextBox8.Clear()
-        TextBox9.Text = "0"
+        TextBox9.Clear()
         _stokMenu = 0
     End Sub
 
     ' Menangani klik tombol "..." untuk memilih menu.
     ' Membuka FormCariMenu sebagai dialog; kalau pengguna menekan OK,
     ' data menu terpilih (id, nama, jenis, harga) diisikan ke baris input.
-    ' Jumlah diisi default "1" (sub total = harga x 1) dan fokus dipindah ke kolom Jumlah agar siap diubah.
+    ' Jumlah diisi "1" dan sub total = harga x 1; fokus dipindah ke kolom Jumlah agar siap diubah.
     Private Sub Button4_Click(sender As Object, e As EventArgs) Handles Button4.Click
         Using f As New FormCariMenu()
             If f.ShowDialog() = DialogResult.OK Then
@@ -545,7 +545,7 @@ Public Class FormTransaksi
             Exit Sub
         End If
 
-        ' NumericUpDown sudah membatasi 1..MAX_QTY, tapi tetap dicek untuk keamanan.
+        ' Kolom Jumlah masih kosong (menu belum dipilih / qty belum diisi) atau di luar 1..MAX_QTY.
         Dim qty As Integer = CInt(TextBox7.Value)
         If qty < 1 OrElse qty > MAX_QTY Then
             MessageBox.Show("Jumlah harus angka bulat 1 sampai " & MAX_QTY & ".", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
@@ -1012,6 +1012,54 @@ Public Class FormTransaksi
     ' yang membaca data transaksi dari database lalu mencetaknya.
     Private Sub CetakStruk()
         Struk.CetakStruk(_idTersimpan)
+    End Sub
+
+End Class
+
+' NumericUpDown yang bisa tampil kosong.
+' Dipakai untuk kolom Jumlah supaya awalnya kosong sampai menu dipilih,
+' lalu kembali terisi normal saat nilainya diubah (spin, ketik, atau lewat kode).
+Public Class QtyNumericUpDown
+    Inherits NumericUpDown
+
+    ' True saat tampilan sengaja dikosongkan (nilai dianggap belum dipilih).
+    Private _kosong As Boolean = False
+
+    ' True kalau kolom Jumlah sedang kosong.
+    Public ReadOnly Property Kosong As Boolean
+        Get
+            Return _kosong
+        End Get
+    End Property
+
+    ' Mengosongkan tampilan Jumlah. Nilai internal diturunkan ke Minimum (0).
+    Public Sub Kosongkan()
+        Value = Minimum
+        _kosong = True
+        Text = ""
+    End Sub
+
+    ' Saat nilai berubah (dari kode, tombol panah, atau ketikan yang valid),
+    ' status kosong dilepas dan teks ditampilkan normal lagi.
+    Protected Overrides Sub OnValueChanged(e As EventArgs)
+        _kosong = False
+        MyBase.OnValueChanged(e)
+    End Sub
+
+    ' Menampilkan teks angka dari Value, kecuali sedang dikosongkan.
+    Protected Overrides Sub UpdateEditText()
+        If _kosong Then
+            Text = ""
+            Exit Sub
+        End If
+        MyBase.UpdateEditText()
+    End Sub
+
+    ' Kalau teks masih kosong saat validasi, biarkan tetap kosong (jangan diisi 0).
+    Protected Overrides Sub ValidateEditText()
+        If _kosong AndAlso String.IsNullOrWhiteSpace(Text) Then Exit Sub
+        _kosong = False
+        MyBase.ValidateEditText()
     End Sub
 
 End Class
