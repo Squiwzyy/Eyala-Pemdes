@@ -32,7 +32,7 @@ Partial Class FormTransaksi
         Me.TextBox10 = New System.Windows.Forms.TextBox()
         Me.Label4 = New System.Windows.Forms.Label()
         Me.TextBox9 = New System.Windows.Forms.TextBox()
-        Me.TextBox7 = New System.Windows.Forms.TextBox()
+        Me.TextBox7 = New System.Windows.Forms.NumericUpDown()
         Me.TextBox6 = New System.Windows.Forms.TextBox()
         Me.TextBox5 = New System.Windows.Forms.TextBox()
         Me.TextBox4 = New System.Windows.Forms.TextBox()
@@ -144,11 +144,13 @@ Partial Class FormTransaksi
         'TextBox7
         '
         Me.TextBox7.Location = New System.Drawing.Point(566, 167)
+        Me.TextBox7.Maximum = New Decimal(New Integer() {1000, 0, 0, 0})
+        Me.TextBox7.Minimum = New Decimal(New Integer() {1, 0, 0, 0})
         Me.TextBox7.Name = "TextBox7"
-        Me.TextBox7.Size = New System.Drawing.Size(115, 22)
+        Me.TextBox7.Size = New System.Drawing.Size(115, 28)
         Me.TextBox7.TabIndex = 29
-        Me.TextBox7.Text = "0"
         Me.TextBox7.TextAlign = System.Windows.Forms.HorizontalAlignment.Right
+        Me.TextBox7.Value = New Decimal(New Integer() {1, 0, 0, 0})
         '
         'TextBox6
         '
@@ -502,7 +504,7 @@ Partial Class FormTransaksi
     Friend WithEvents TextBox10 As TextBox
     Friend WithEvents Label4 As Label
     Friend WithEvents TextBox9 As TextBox
-    Friend WithEvents TextBox7 As TextBox
+    Friend WithEvents TextBox7 As NumericUpDown
     Friend WithEvents TextBox6 As TextBox
     Friend WithEvents TextBox5 As TextBox
     Friend WithEvents TextBox4 As TextBox

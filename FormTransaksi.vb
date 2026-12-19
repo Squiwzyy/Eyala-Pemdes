@@ -15,6 +15,9 @@ Public Class FormTransaksi
     ' Dipakai untuk menolak jumlah yang melebihi stok saat menekan "+".
     Private _stokMenu As Integer = 0
 
+    ' Baris keranjang yang sedang diedit lewat klik grid (Nothing = mode tambah biasa).
+    Private _barisEdit As DataGridViewRow = Nothing
+
     ' Indeks kolom DataGridView1
     Private Const K_ID As Integer = 0
     Private Const K_MENU As Integer = 1
@@ -472,7 +475,7 @@ Public Class FormTransaksi
         TextBox4.Clear()
         TextBox5.Clear()
         TextBox6.Clear()
-        TextBox7.Text = "1"
+        TextBox7.Value = 1
         TextBox8.Clear()
         TextBox9.Text = "0"
         _stokMenu = 0
@@ -490,34 +493,19 @@ Public Class FormTransaksi
                 TextBox6.Text = f.SelectedJenis
                 TextBox8.Text = FormatRupiah(f.SelectedHarga)
                 _stokMenu = f.SelectedStok
-                TextBox7.Text = "1"
+                TextBox7.Value = 1
                 TextBox9.Text = FormatRupiah(f.SelectedHarga)
                 TextBox7.Focus()
             End If
         End Using
     End Sub
 
-    ' Membatasi input kolom Jumlah agar hanya menerima angka.
-    ' Tombol kontrol seperti Backspace dan Delete tetap dibiarkan,
-    ' sedangkan karakter selain angka langsung ditolak (Handled = True).
-    Private Sub TextBox7_KeyPress(sender As Object, e As KeyPressEventArgs) Handles TextBox7.KeyPress
-        If Not Char.IsControl(e.KeyChar) AndAlso Not Char.IsDigit(e.KeyChar) Then e.Handled = True
-    End Sub
-
-    ' Dijalankan otomatis setiap isi kolom Jumlah berubah.
+' Dijalankan otomatis setiap nilai Jumlah (NumericUpDown) berubah.
     ' Mengambil harga satuan dan jumlah, lalu menghitung sub total = jumlah x harga.
-    ' Qty di luar rentang wajar (mis. paste angka raksasa) langsung ditampilkan 0
-    ' agar perkalian qty x harga tidak meluap (OverflowException).
     ' Hasilnya langsung ditampilkan terformat rupiah di kolom Sub Total (TextBox9).
-    Private Sub TextBox7_TextChanged(sender As Object, e As EventArgs) Handles TextBox7.TextChanged
+    Private Sub TextBox7_ValueChanged(sender As Object, e As EventArgs) Handles TextBox7.ValueChanged
         Dim harga As Decimal = ParseAngka(TextBox8.Text)
-        Dim qty As Decimal = ParseAngka(TextBox7.Text)
-        ' Qty di luar 0..1000 memang akan ditolak saat klik "+"; di sini cukup
-        ' tidak dihitung supaya perkalian tak overflow dan UI tidak crash.
-        If qty < 0D OrElse qty > MAX_QTY Then
-            TextBox9.Text = "0"
-            Return
-        End If
+        Dim qty As Decimal = TextBox7.Value
         ' Sub total = jumlah x harga satuan, tampilkan terformat rupiah.
         TextBox9.Text = FormatRupiah(qty * harga)
     End Sub
@@ -532,15 +520,12 @@ Public Class FormTransaksi
             Exit Sub
         End If
 
-        ' Validasi qty sebagai Decimal dulu, baru dikonversi ke Integer.
-        ' Pengecekan batas (1..1000) mencegah OverflowException bila pengguna
-        ' menempel (paste) angka sangat besar lalu menekan "+".
-        Dim qtyAngka As Decimal = ParseAngka(TextBox7.Text)
-        If qtyAngka < 1D OrElse qtyAngka > MAX_QTY Then
+        ' NumericUpDown sudah membatasi 1..MAX_QTY, tapi tetap dicek untuk keamanan.
+        Dim qty As Integer = CInt(TextBox7.Value)
+        If qty < 1 OrElse qty > MAX_QTY Then
             MessageBox.Show("Jumlah harus angka bulat 1 sampai " & MAX_QTY & ".", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             TextBox7.Focus() : Exit Sub
         End If
-        Dim qty As Integer = CInt(qtyAngka)
 
         Dim idMenu As String = TextBox4.Text.Trim()
         Dim harga As Decimal = ParseAngka(TextBox8.Text)
