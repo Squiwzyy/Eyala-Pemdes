@@ -472,11 +472,13 @@ Public Class FormTransaksi
     ' Dipakai setelah menu ditambahkan ke keranjang atau saat form direset.
     ' Kolom Jumlah (TextBox7) dan Sub Total (TextBox9) dikosongkan dulu;
     ' keduanya baru terisi saat menu dipilih atau baris keranjang diklik.
+    ' Jumlah juga dinonaktifkan supaya tak bisa diinput sebelum ada menu.
     Private Sub BersihBarisInput()
         TextBox4.Clear()
         TextBox5.Clear()
         TextBox6.Clear()
         TextBox7.Kosongkan()
+        TextBox7.Enabled = False
         TextBox8.Clear()
         TextBox9.Clear()
         _stokMenu = 0
@@ -496,6 +498,7 @@ Public Class FormTransaksi
                 TextBox6.Text = f.SelectedJenis
                 TextBox8.Text = FormatRupiah(f.SelectedHarga)
                 _stokMenu = f.SelectedStok
+                TextBox7.Enabled = True
                 TextBox7.Value = 1
                 TextBox9.Text = FormatRupiah(f.SelectedHarga)
                 TextBox7.Focus()
@@ -514,6 +517,7 @@ Public Class FormTransaksi
         TextBox6.Text = If(row.Cells(K_JENIS).Value Is Nothing, "", row.Cells(K_JENIS).Value.ToString())
         TextBox8.Text = If(row.Cells(K_HARGA).Value Is Nothing, "", row.Cells(K_HARGA).Value.ToString())
         _stokMenu = If(row.Tag IsNot Nothing, CInt(row.Tag), 0)
+        TextBox7.Enabled = True
         TextBox7.Value = Convert.ToDecimal(row.Cells(K_QTY).Value)
         TextBox9.Text = If(row.Cells(K_SUB).Value Is Nothing, "0", row.Cells(K_SUB).Value.ToString())
         TextBox7.Focus()

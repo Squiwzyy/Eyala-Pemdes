@@ -143,6 +143,7 @@ Partial Class FormTransaksi
         '
         'TextBox7
         '
+        Me.TextBox7.Enabled = False
         Me.TextBox7.Location = New System.Drawing.Point(566, 167)
         Me.TextBox7.Maximum = New Decimal(New Integer() {1000, 0, 0, 0})
         Me.TextBox7.Minimum = New Decimal(New Integer() {0, 0, 0, 0})
