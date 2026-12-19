@@ -335,6 +335,7 @@ Public Class FormTransaksi
         Button3.Enabled = False          ' Cetak nonaktif sampai transaksi disimpan
 
         TextBox3.Clear()
+        _barisEdit = Nothing
         BersihBarisInput()
         DataGridView1.Rows.Clear()
 
@@ -488,6 +489,8 @@ Public Class FormTransaksi
     Private Sub Button4_Click(sender As Object, e As EventArgs) Handles Button4.Click
         Using f As New FormCariMenu()
             If f.ShowDialog() = DialogResult.OK Then
+                ' Pilih menu baru = keluar dari mode edit baris keranjang.
+                _barisEdit = Nothing
                 TextBox4.Text = f.SelectedId
                 TextBox5.Text = f.SelectedNama
                 TextBox6.Text = f.SelectedJenis
@@ -498,6 +501,28 @@ Public Class FormTransaksi
                 TextBox7.Focus()
             End If
         End Using
+    End Sub
+
+    ' Mengisi baris input dengan data satu baris keranjang yang diklik.
+    ' Setelah terisi, kasir bisa mengubah Jumlah lalu menekan "+" untuk memperbarui
+    ' baris itu (mode edit). Stok menu diambil dari Tag baris untuk validasi jumlah.
+    Private Sub MulaiEditBaris(row As DataGridViewRow)
+        If row Is Nothing OrElse row.Index < 0 Then Exit Sub
+        _barisEdit = row
+        TextBox4.Text = If(row.Cells(K_ID).Value Is Nothing, "", row.Cells(K_ID).Value.ToString())
+        TextBox5.Text = If(row.Cells(K_MENU).Value Is Nothing, "", row.Cells(K_MENU).Value.ToString())
+        TextBox6.Text = If(row.Cells(K_JENIS).Value Is Nothing, "", row.Cells(K_JENIS).Value.ToString())
+        TextBox8.Text = If(row.Cells(K_HARGA).Value Is Nothing, "", row.Cells(K_HARGA).Value.ToString())
+        _stokMenu = If(row.Tag IsNot Nothing, CInt(row.Tag), 0)
+        TextBox7.Value = Convert.ToDecimal(row.Cells(K_QTY).Value)
+        TextBox9.Text = If(row.Cells(K_SUB).Value Is Nothing, "0", row.Cells(K_SUB).Value.ToString())
+        TextBox7.Focus()
+    End Sub
+
+    ' Menangani klik sel di grid keranjang: baris yang diklik dimuat ke baris input
+    ' supaya Jumlahnya bisa diedit (mode edit).
+    Private Sub DataGridView1_CellClick(sender As Object, e As DataGridViewCellEventArgs) Handles DataGridView1.CellClick
+        If e.RowIndex >= 0 Then MulaiEditBaris(DataGridView1.Rows(e.RowIndex))
     End Sub
 
 ' Dijalankan otomatis setiap nilai Jumlah (NumericUpDown) berubah.
@@ -530,6 +555,23 @@ Public Class FormTransaksi
         Dim idMenu As String = TextBox4.Text.Trim()
         Dim harga As Decimal = ParseAngka(TextBox8.Text)
 
+        ' Mode edit: bila baris yang diklik masih ada dan menunya sama, set qty baris itu
+        ' ke angka baru (bukan menambah). Tolak bila melebihi stok menu.
+        If _barisEdit IsNot Nothing AndAlso _barisEdit.DataGridView IsNot Nothing AndAlso
+           _barisEdit.Cells(K_ID).Value IsNot Nothing AndAlso _barisEdit.Cells(K_ID).Value.ToString() = idMenu Then
+            If qty > _stokMenu Then
+                MessageBox.Show("Stok menu " & TextBox5.Text & " tinggal " & _stokMenu & ". Kurangi jumlahnya.", "Stok Kurang", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                TextBox7.Focus() : Exit Sub
+            End If
+            _barisEdit.Cells(K_QTY).Value = qty
+            _barisEdit.Cells(K_SUB).Value = FormatRupiah(qty * harga)
+            _barisEdit = Nothing
+            BersihBarisInput()
+            HitungGrandTotal()
+            PerbaruiStatusMetode()
+            Exit Sub
+        End If
+
         ' Hitung qty menu ini yang sudah ada di keranjang (0 bila belum ada),
         ' lalu tolak bila totalnya melebihi stok yang tersedia.
         Dim qtySudah As Integer = 0
@@ -559,14 +601,18 @@ Public Class FormTransaksi
                 row.Cells(K_QTY).Value = qtyBaru
                 ' Perbarui sub total = jumlah gabungan x harga satuan.
                 row.Cells(K_SUB).Value = FormatRupiah(qtyBaru * harga)
+                ' Simpan stok menu di Tag baris untuk validasi saat edit jumlah.
+                row.Tag = _stokMenu
                 ketemu = True
                 Exit For
             End If
         Next
 
         If Not ketemu Then
-            ' Menu belum ada: tambahkan baris baru (id, nama, jenis, qty, harga, sub total).
-            DataGridView1.Rows.Add(idMenu, TextBox5.Text, TextBox6.Text, qty, FormatRupiah(harga), FormatRupiah(qty * harga))
+            ' Menu belum ada: tambahkan baris baru (id, nama, jenis, qty, harga, sub total),
+            ' lalu simpan stok menu di Tag baris untuk validasi saat edit jumlah.
+            Dim idxBaru As Integer = DataGridView1.Rows.Add(idMenu, TextBox5.Text, TextBox6.Text, qty, FormatRupiah(harga), FormatRupiah(qty * harga))
+            DataGridView1.Rows(idxBaru).Tag = _stokMenu
         End If
 
         BersihBarisInput()
@@ -582,7 +628,13 @@ Public Class FormTransaksi
             MessageBox.Show("Pilih dulu baris yang mau dihapus di tabel.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Exit Sub
         End If
-        DataGridView1.Rows.Remove(DataGridView1.CurrentRow)
+        Dim barisDihapus As DataGridViewRow = DataGridView1.CurrentRow
+        DataGridView1.Rows.Remove(barisDihapus)
+        ' Kalau baris yang dihapus sedang diedit, keluar mode edit dan bersihkan input.
+        If Object.ReferenceEquals(_barisEdit, barisDihapus) Then
+            _barisEdit = Nothing
+            BersihBarisInput()
+        End If
         HitungGrandTotal()
         PerbaruiStatusMetode()
     End Sub
